@@ -42,7 +42,7 @@ func NewMigrationMethodHandler(s *service.MigrationMethodService, feeds ...*serv
 	return &MigrationMethodHandler{s: s, feed: feedService}
 }
 
-func pagination(c *gin.Context) (page, limit int) {
+func migrationMethodsPagination(c *gin.Context) (page, limit int) {
 	page = defaultPage
 	limit = defaultLimit
 
@@ -75,7 +75,7 @@ func pagination(c *gin.Context) (page, limit int) {
 func (h *MigrationMethodHandler) GetMigrationMethodsGrid(c *gin.Context) {
 	ctx := c.Request.Context()
 	currentUserID := auth.UserID(ctx)
-	page, limit := pagination(c)
+	page, limit := migrationMethodsPagination(c)
 	offset := (page - 1) * limit
 
 	minTime, errMin := strconv.ParseFloat(c.Query("min_time"), 64)
@@ -90,9 +90,9 @@ func (h *MigrationMethodHandler) GetMigrationMethodsGrid(c *gin.Context) {
 	if errMin != nil || errMax != nil || minTime < 0 || maxTime < minTime ||
 		math.IsNaN(minTime) || math.IsNaN(maxTime) || math.IsInf(minTime, 0) || math.IsInf(maxTime, 0) {
 		minTime, maxTime = 0.01, 1.00
-		methods, total, err = h.s.GetPublishedPage(ctx, currentUserID, limit, offset)
+		methods, total, err = h.s.GetPublishedMigrationMethodsPage(ctx, currentUserID, limit, offset)
 	} else {
-		methods, total, err = h.s.GetPublishedByTimePage(ctx, minTime, maxTime, currentUserID, limit, offset)
+		methods, total, err = h.s.GetPublishedMigrationMethodsByTimePage(ctx, minTime, maxTime, currentUserID, limit, offset)
 	}
 
 	if err != nil {
@@ -147,7 +147,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 				c.Status(http.StatusBadRequest)
 				return
 			}
-			method, err = h.s.GetNextPublishedAfterID(ctx, 0, currentUserID)
+			method, err = h.s.GetNextPublishedMigrationMethodAfterID(ctx, 0, currentUserID)
 		} else {
 			methodID, err = strconv.ParseInt(idStr, 10, 64)
 			if err != nil || methodID <= 0 {
@@ -155,13 +155,13 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 				return
 			}
 			if next {
-				method, err = h.s.GetNextPublishedAfterID(ctx, methodID, currentUserID)
+				method, err = h.s.GetNextPublishedMigrationMethodAfterID(ctx, methodID, currentUserID)
 			} else {
-				method, err = h.s.GetByID(ctx, methodID, currentUserID)
+				method, err = h.s.GetMigrationMethodByID(ctx, methodID, currentUserID)
 			}
 		}
 	} else {
-		sessionID := feedSessionID(c)
+		sessionID := migrationMethodFeedSessionID(c)
 		if sessionID == "" {
 			c.Status(http.StatusInternalServerError)
 			return
@@ -174,7 +174,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 			}
 			cursor, feedErr := h.feed.First(ctx, sessionID)
 			if feedErr != nil {
-				writeFeedError(c, feedErr)
+				writeMigrationMethodFeedError(c, feedErr)
 				return
 			}
 			methodID = cursor.MethodID
@@ -189,7 +189,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 			if next {
 				cursor, feedErr := h.feed.Next(ctx, sessionID, methodID)
 				if feedErr != nil {
-					writeFeedError(c, feedErr)
+					writeMigrationMethodFeedError(c, feedErr)
 					return
 				}
 				methodID = cursor.MethodID
@@ -198,7 +198,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 			}
 		}
 
-		method, err = h.s.GetByID(ctx, methodID, currentUserID)
+		method, err = h.s.GetMigrationMethodByID(ctx, methodID, currentUserID)
 	}
 
 	if err != nil {
@@ -210,7 +210,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 		return
 	}
 
-	isLiked, err := h.s.IsLiked(ctx, method.ID, currentUserID)
+	isLiked, err := h.s.IsMigrationMethodLiked(ctx, method.ID, currentUserID)
 	if err != nil {
 		c.Status(http.StatusInternalServerError)
 		return
@@ -218,14 +218,14 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 	c.JSON(http.StatusOK, serializer.FeedResponse{
 		Method: serializer.FeedMethod{
 			MigrationMethod: method,
-			IsLiked:         isLiked,
+			IsMigrationMethodLiked:         isLiked,
 			FeedPosition:    feedPosition,
 			FeedSize:        feedSize,
 		},
 	})
 }
 
-func writeFeedError(c *gin.Context, err error) {
+func writeMigrationMethodFeedError(c *gin.Context, err error) {
 	if errors.Is(err, service.ErrFeedEmpty) {
 		c.Status(http.StatusNotFound)
 		return
@@ -244,7 +244,7 @@ func writeFeedError(c *gin.Context, err error) {
 // @Failure 500 "Внутренняя ошибка"
 // @Router /api/methods/draft [get]
 func (h *MigrationMethodHandler) GetMigrationMethodDraft(c *gin.Context) {
-	draft, exists, err := h.s.GetDraft(c.Request.Context(), auth.UserID(c.Request.Context()))
+	draft, exists, err := h.s.GetMigrationMethodDraft(c.Request.Context(), auth.UserID(c.Request.Context()))
 	if err != nil {
 		c.Status(http.StatusInternalServerError)
 		return
@@ -357,7 +357,7 @@ func (h *MigrationMethodHandler) PublishMigrationMethodDraft(c *gin.Context) {
 		return
 	}
 
-	method, err := h.s.PublishDraft(c.Request.Context(), userID, request.Description, request.TimeInGb, request.Reliability)
+	method, err := h.s.PublishMigrationMethodDraft(c.Request.Context(), userID, request.Description, request.TimeInGb, request.Reliability)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidDescription), errors.Is(err, service.ErrInvalidTimeInGb),
@@ -392,7 +392,7 @@ func (h *MigrationMethodHandler) SoftDeleteMigrationMethod(c *gin.Context) {
 		return
 	}
 
-	err = h.s.DeleteMethod(c.Request.Context(), id, auth.UserID(c.Request.Context()))
+	err = h.s.DeleteMigrationMethod(c.Request.Context(), id, auth.UserID(c.Request.Context()))
 	if err != nil {
 		status := http.StatusInternalServerError
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {
@@ -405,7 +405,7 @@ func (h *MigrationMethodHandler) SoftDeleteMigrationMethod(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-// SetLike godoc
+// SetMigrationMethodLike godoc
 // @Summary Поставить или снять лайк
 // @Tags methods
 // @Accept json
@@ -419,7 +419,7 @@ func (h *MigrationMethodHandler) SoftDeleteMigrationMethod(c *gin.Context) {
 // @Failure 404 "Метод не найден"
 // @Failure 500 "Внутренняя ошибка"
 // @Router /api/methods/{id}/like [post]
-func (h *MigrationMethodHandler) SetLike(c *gin.Context) {
+func (h *MigrationMethodHandler) SetMigrationMethodLike(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil || id <= 0 {
 		c.Status(http.StatusBadRequest)
@@ -436,7 +436,7 @@ func (h *MigrationMethodHandler) SetLike(c *gin.Context) {
 		return
 	}
 
-	method, err := h.s.SetLike(c.Request.Context(), id, auth.UserID(c.Request.Context()), *request.Like)
+	method, err := h.s.SetMigrationMethodLike(c.Request.Context(), id, auth.UserID(c.Request.Context()), *request.Like)
 	if err != nil {
 		status := http.StatusInternalServerError
 		switch {

@@ -13,8 +13,8 @@ const (
 	feedSessionTTL    = 24 * 60 * 60
 )
 
-func feedSessionID(c *gin.Context) string {
-	if value, err := c.Cookie(feedSessionCookie); err == nil && validFeedSessionID(value) {
+func migrationMethodFeedSessionID(c *gin.Context) string {
+	if value, err := c.Cookie(feedSessionCookie); err == nil && validMigrationMethodFeedSessionID(value) {
 		return value
 	}
 
@@ -30,7 +30,7 @@ func feedSessionID(c *gin.Context) string {
 	return sessionID
 }
 
-func validFeedSessionID(value string) bool {
+func validMigrationMethodFeedSessionID(value string) bool {
 	if len(value) != 64 {
 		return false
 	}
