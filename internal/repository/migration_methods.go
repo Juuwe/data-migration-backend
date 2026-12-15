@@ -172,30 +172,30 @@ func (r *PostgresRepository) Create(ctx context.Context, m *ds.MigrationMethod) 
 }
 
 func (r *PostgresRepository) Update(ctx context.Context, m *ds.MigrationMethod) error {
-	result := r.db.WithContext(ctx).Model(m).Where("status = ?", ds.StatusDraft).Updates(map[string]any{
+	migrationMethodOperation := r.db.WithContext(ctx).Model(m).Where("status = ?", ds.StatusDraft).Updates(map[string]any{
 		"description":  m.Description,
 		"time_in_gb":   m.TimeInGb,
 		"reliability":  m.Reliability,
 		"status":       m.Status,
 		"published_at": m.PublishedAt,
 	})
-	if result.Error != nil {
-		return fmt.Errorf("update migration method: %w", result.Error)
+	if migrationMethodOperation.Error != nil {
+		return fmt.Errorf("update migration method: %w", migrationMethodOperation.Error)
 	}
-	if result.RowsAffected == 0 {
+	if migrationMethodOperation.RowsAffected == 0 {
 		return ds.ErrMigrationMethodNotFound
 	}
 	return nil
 }
 
 func (r *PostgresRepository) SoftDelete(ctx context.Context, id, creatorID int64) error {
-	result := r.db.WithContext(ctx).Model(&ds.MigrationMethod{}).
+	migrationMethodOperation := r.db.WithContext(ctx).Model(&ds.MigrationMethod{}).
 		Where("id = ? AND creator_id = ? AND status IN ?", id, creatorID, []ds.Status{ds.StatusDraft, ds.StatusPublished}).
 		Update("status", ds.StatusDeleted)
-	if result.Error != nil {
-		return fmt.Errorf("delete migration method: %w", result.Error)
+	if migrationMethodOperation.Error != nil {
+		return fmt.Errorf("delete migration method: %w", migrationMethodOperation.Error)
 	}
-	if result.RowsAffected == 0 {
+	if migrationMethodOperation.RowsAffected == 0 {
 		return ds.ErrMigrationMethodNotFound
 	}
 	return nil

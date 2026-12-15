@@ -89,7 +89,7 @@ func multipartDraftRequest(t *testing.T) *http.Request {
 	}
 	for _, file := range []struct {
 		name string
-		data []byte
+		mediaData []byte
 	}{
 		{"image", []byte("\x89PNG\r\n\x1a\n")},
 		{"video", []byte("\x1a\x45\xdf\xa3")},
@@ -98,7 +98,7 @@ func multipartDraftRequest(t *testing.T) *http.Request {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := part.Write(file.data); err != nil {
+		if _, err := part.Write(file.mediaData); err != nil {
 			t.Fatal(err)
 		}
 	}
