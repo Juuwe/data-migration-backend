@@ -63,9 +63,9 @@ func (h *MigrationMethodHandler) GetMigrationMethodsGrid(c *gin.Context) {
 
 	if errMin != nil || errMax != nil || minTime < 0 || maxTime < minTime {
 		minTime, maxTime = 0.01, 1.00
-		methods, err = h.s.GetPublished(ctx)
+		methods, err = h.s.GetPublishedMigrationMethods(ctx)
 	} else {
-		methods, err = h.s.GetPublishedByTime(ctx, minTime, maxTime)
+		methods, err = h.s.GetPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	}
 
 	if err != nil {
@@ -93,7 +93,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 
 	if idStr == "" {
 		var published []service.MigrationMethodView
-		published, err = h.s.GetPublished(ctx)
+		published, err = h.s.GetPublishedMigrationMethods(ctx)
 		if err != nil || len(published) == 0 {
 			c.AbortWithStatus(http.StatusNotFound)
 			return
@@ -108,9 +108,9 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 		}
 
 		if nextStr == "true" {
-			method, err = h.s.GetNextPublishedAfterID(ctx, id)
+			method, err = h.s.GetNextPublishedMigrationMethodAfterID(ctx, id)
 		} else {
-			method, err = h.s.GetByID(ctx, id)
+			method, err = h.s.GetMigrationMethodByID(ctx, id)
 		}
 
 		if err != nil {
@@ -124,7 +124,7 @@ func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 }
 
 func (h *MigrationMethodHandler) GetMigrationMethodDraft(c *gin.Context) {
-	draft, exists, err := h.s.GetDraft(c.Request.Context(), 1)
+	draft, exists, err := h.s.GetMigrationMethodDraft(c.Request.Context(), 1)
 	if err != nil {
 		c.HTML(http.StatusInternalServerError, "add", NewPageContext("Ошибка", "add", true, AddPageData{
 			Error: "Не удалось загрузить черновик",
@@ -165,7 +165,7 @@ func (h *MigrationMethodHandler) PublishMigrationMethodDraft(c *gin.Context) {
 		return
 	}
 
-	err := h.s.PublishDraft(c.Request.Context(), userID, desc, timeInGb, reliability)
+	err := h.s.PublishMigrationMethodDraft(c.Request.Context(), userID, desc, timeInGb, reliability)
 	if err != nil {
 		h.renderPublishError(c, userID, err.Error())
 		return
@@ -175,7 +175,7 @@ func (h *MigrationMethodHandler) PublishMigrationMethodDraft(c *gin.Context) {
 }
 
 func (h *MigrationMethodHandler) renderPublishError(c *gin.Context, userID int64, message string) {
-	draft, exists, _ := h.s.GetDraft(c.Request.Context(), userID)
+	draft, exists, _ := h.s.GetMigrationMethodDraft(c.Request.Context(), userID)
 	page := NewPageContext("Новый метод миграции миграции", "add", true, AddPageData{
 		Draft:  draft,
 		Exists: exists,
@@ -191,7 +191,7 @@ func (h *MigrationMethodHandler) SoftDeleteMigrationMethod(c *gin.Context) {
 		return
 	}
 
-	err = h.s.DeleteMethod(c.Request.Context(), id)
+	err = h.s.DeleteMigrationMethod(c.Request.Context(), id)
 	if err != nil {
 		status := http.StatusInternalServerError
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {

@@ -138,7 +138,7 @@ func (s *MigrationMethodService) buildViewList(ctx context.Context, methods []ds
 	return views, nil
 }
 
-func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) (MigrationMethodView, bool, error) {
+func (s *MigrationMethodService) GetMigrationMethodDraft(ctx context.Context, creatorID int64) (MigrationMethodView, bool, error) {
 	draft, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {
@@ -149,7 +149,7 @@ func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) 
 	return s.buildView(ctx, draft, 0), true, nil
 }
 
-func (s *MigrationMethodService) GetPublished(ctx context.Context) ([]MigrationMethodView, error) {
+func (s *MigrationMethodService) GetPublishedMigrationMethods(ctx context.Context) ([]MigrationMethodView, error) {
 	methods, err := s.repo.FindPublishedMigrationMethods(ctx)
 	if err != nil {
 		return nil, err
@@ -158,7 +158,7 @@ func (s *MigrationMethodService) GetPublished(ctx context.Context) ([]MigrationM
 	return s.buildViewList(ctx, methods)
 }
 
-func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id int64) (MigrationMethodView, error) {
+func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (MigrationMethodView, error) {
 	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
 	if err != nil {
 		if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
@@ -178,7 +178,7 @@ func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id
 	return s.buildSingleView(ctx, &m)
 }
 
-func (s *MigrationMethodService) GetByID(ctx context.Context, id int64) (MigrationMethodView, error) {
+func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, id int64) (MigrationMethodView, error) {
 	m, err := s.repo.FindMigrationMethodByID(ctx, id)
 	if err != nil {
 		return MigrationMethodView{}, err
@@ -191,7 +191,7 @@ func (s *MigrationMethodService) GetByID(ctx context.Context, id int64) (Migrati
 	return s.buildSingleView(ctx, &m)
 }
 
-func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime, maxTime float64) ([]MigrationMethodView, error) {
+func (s *MigrationMethodService) GetPublishedMigrationMethodsByTime(ctx context.Context, minTime, maxTime float64) ([]MigrationMethodView, error) {
 	methods, err := s.repo.FindPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	if err != nil {
 		return []MigrationMethodView{}, err
@@ -209,7 +209,7 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 		return errors.New("название не может быть длиннее 255 символов")
 	}
 
-	_, exists, err := s.GetDraft(ctx, creatorID)
+	_, exists, err := s.GetMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		return err
 	}
@@ -225,7 +225,7 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 	return s.repo.Create(ctx, &m)
 }
 
-func (s *MigrationMethodService) PublishDraft(ctx context.Context, creatorID int64, desc string, timeInGb, reliability float64) error {
+func (s *MigrationMethodService) PublishMigrationMethodDraft(ctx context.Context, creatorID int64, desc string, timeInGb, reliability float64) error {
 	desc = strings.TrimSpace(desc)
 	if desc == "" {
 		return errors.New("описание не может быть пустым")
@@ -255,7 +255,7 @@ func (s *MigrationMethodService) PublishDraft(ctx context.Context, creatorID int
 	return s.repo.Update(ctx, &draft)
 }
 
-func (s *MigrationMethodService) DeleteMethod(ctx context.Context, id int64) error {
+func (s *MigrationMethodService) DeleteMigrationMethod(ctx context.Context, id int64) error {
 	if id <= 0 {
 		return errors.New("некорректный ID")
 	}

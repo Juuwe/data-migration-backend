@@ -79,13 +79,13 @@ func TestGetDraftReturnsMissingDraftWithoutError(t *testing.T) {
 	repo := &repositoryStub{draftErr: ds.ErrMigrationMethodNotFound}
 	svc := NewMigrationMethodService(repo)
 
-	_, exists, err := svc.GetDraft(context.Background(), 1)
+	_, exists, err := svc.GetMigrationMethodDraft(context.Background(), 1)
 
 	if err != nil {
-		t.Fatalf("GetDraft() error = %v", err)
+		t.Fatalf("GetMigrationMethodDraft() error = %v", err)
 	}
 	if exists {
-		t.Fatal("GetDraft() exists = true, want false")
+		t.Fatal("GetMigrationMethodDraft() exists = true, want false")
 	}
 }
 
@@ -94,10 +94,10 @@ func TestGetDraftPropagatesRepositoryError(t *testing.T) {
 	repo := &repositoryStub{draftErr: wantErr}
 	svc := NewMigrationMethodService(repo)
 
-	_, _, err := svc.GetDraft(context.Background(), 1)
+	_, _, err := svc.GetMigrationMethodDraft(context.Background(), 1)
 
 	if !errors.Is(err, wantErr) {
-		t.Fatalf("GetDraft() error = %v, want %v", err, wantErr)
+		t.Fatalf("GetMigrationMethodDraft() error = %v, want %v", err, wantErr)
 	}
 }
 
@@ -105,10 +105,10 @@ func TestGetByIDUsesDefaultMedia(t *testing.T) {
 	repo := &repositoryStub{method: ds.MigrationMethod{ID: 7, Status: ds.StatusPublished}}
 	svc := NewMigrationMethodService(repo)
 
-	view, err := svc.GetByID(context.Background(), 7)
+	view, err := svc.GetMigrationMethodByID(context.Background(), 7)
 
 	if err != nil {
-		t.Fatalf("GetByID() error = %v", err)
+		t.Fatalf("GetMigrationMethodByID() error = %v", err)
 	}
 	if view.ImageURL != DefaultImageURL {
 		t.Errorf("ImageURL = %q, want %q", view.ImageURL, DefaultImageURL)
@@ -122,10 +122,10 @@ func TestGetByIDRejectsDeletedMethod(t *testing.T) {
 	repo := &repositoryStub{method: ds.MigrationMethod{ID: 7, Status: ds.StatusDeleted}}
 	svc := NewMigrationMethodService(repo)
 
-	_, err := svc.GetByID(context.Background(), 7)
+	_, err := svc.GetMigrationMethodByID(context.Background(), 7)
 
 	if err == nil {
-		t.Fatal("GetByID() error = nil, want deleted method error")
+		t.Fatal("GetMigrationMethodByID() error = nil, want deleted method error")
 	}
 }
 
@@ -133,10 +133,10 @@ func TestGetByIDRejectsDraftMethod(t *testing.T) {
 	repo := &repositoryStub{method: ds.MigrationMethod{ID: 7, Status: ds.StatusDraft}}
 	svc := NewMigrationMethodService(repo)
 
-	_, err := svc.GetByID(context.Background(), 7)
+	_, err := svc.GetMigrationMethodByID(context.Background(), 7)
 
 	if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
-		t.Fatalf("GetByID() error = %v, want %v", err, ds.ErrMigrationMethodNotFound)
+		t.Fatalf("GetMigrationMethodByID() error = %v, want %v", err, ds.ErrMigrationMethodNotFound)
 	}
 }
 
@@ -150,10 +150,10 @@ func TestGetByIDUsesDefaultMediaWhenStoredURLsAreUnavailable(t *testing.T) {
 	svc := NewMigrationMethodService(repo)
 	svc.mediaURLAvailable = func(context.Context, string) bool { return false }
 
-	view, err := svc.GetByID(context.Background(), 7)
+	view, err := svc.GetMigrationMethodByID(context.Background(), 7)
 
 	if err != nil {
-		t.Fatalf("GetByID() error = %v", err)
+		t.Fatalf("GetMigrationMethodByID() error = %v", err)
 	}
 	if view.ImageURL != DefaultImageURL {
 		t.Errorf("ImageURL = %q, want %q", view.ImageURL, DefaultImageURL)
@@ -195,13 +195,13 @@ func TestGetNextPublishedAfterLastWrapsToFirst(t *testing.T) {
 	}
 	svc := NewMigrationMethodService(repo)
 
-	view, err := svc.GetNextPublishedAfterID(context.Background(), 5)
+	view, err := svc.GetNextPublishedMigrationMethodAfterID(context.Background(), 5)
 
 	if err != nil {
-		t.Fatalf("GetNextPublishedAfterID() error = %v", err)
+		t.Fatalf("GetNextPublishedMigrationMethodAfterID() error = %v", err)
 	}
 	if view.ID != 3 {
-		t.Fatalf("GetNextPublishedAfterID() ID = %d, want 3", view.ID)
+		t.Fatalf("GetNextPublishedMigrationMethodAfterID() ID = %d, want 3", view.ID)
 	}
 }
 
@@ -220,10 +220,10 @@ func TestGetPublishedUsesStoredMediaURLs(t *testing.T) {
 	svc := NewMigrationMethodService(repo)
 	svc.mediaURLAvailable = func(context.Context, string) bool { return true }
 
-	views, err := svc.GetPublished(context.Background())
+	views, err := svc.GetPublishedMigrationMethods(context.Background())
 
 	if err != nil {
-		t.Fatalf("GetPublished() error = %v", err)
+		t.Fatalf("GetPublishedMigrationMethods() error = %v", err)
 	}
 	if views[0].ImageURL != "http://localhost:9000/data-migration-service/first.jpg" || views[0].VideoURL != "http://localhost:9000/data-migration-service/first.mp4" {
 		t.Errorf("first view URLs = %q, %q", views[0].ImageURL, views[0].VideoURL)
@@ -274,10 +274,10 @@ func TestPublishDraft(t *testing.T) {
 	repo := &repositoryStub{draft: ds.MigrationMethod{ID: 2, Status: ds.StatusDraft}}
 	svc := NewMigrationMethodService(repo)
 
-	err := svc.PublishDraft(context.Background(), 1, "  Проверенное описание  ", 0.25, 0.999)
+	err := svc.PublishMigrationMethodDraft(context.Background(), 1, "  Проверенное описание  ", 0.25, 0.999)
 
 	if err != nil {
-		t.Fatalf("PublishDraft() error = %v", err)
+		t.Fatalf("PublishMigrationMethodDraft() error = %v", err)
 	}
 	if repo.updated == nil {
 		t.Fatal("repository Update() was not called")
@@ -310,10 +310,10 @@ func TestPublishDraftValidatesFields(t *testing.T) {
 			repo := &repositoryStub{draft: ds.MigrationMethod{ID: 2, Status: ds.StatusDraft}}
 			svc := NewMigrationMethodService(repo)
 
-			err := svc.PublishDraft(context.Background(), 1, tt.description, tt.timeInGB, tt.reliability)
+			err := svc.PublishMigrationMethodDraft(context.Background(), 1, tt.description, tt.timeInGB, tt.reliability)
 
 			if err == nil {
-				t.Fatal("PublishDraft() error = nil, want validation error")
+				t.Fatal("PublishMigrationMethodDraft() error = nil, want validation error")
 			}
 			if repo.updated != nil {
 				t.Fatal("repository Update() was called for invalid fields")
@@ -326,8 +326,8 @@ func TestDeleteMethodUsesRepositorySQLMethod(t *testing.T) {
 	repo := &repositoryStub{}
 	svc := NewMigrationMethodService(repo)
 
-	if err := svc.DeleteMethod(context.Background(), 9); err != nil {
-		t.Fatalf("DeleteMethod() error = %v", err)
+	if err := svc.DeleteMigrationMethod(context.Background(), 9); err != nil {
+		t.Fatalf("DeleteMigrationMethod() error = %v", err)
 	}
 	if repo.deleteID != 9 {
 		t.Fatalf("SoftDeleteSQL() id = %d, want 9", repo.deleteID)
