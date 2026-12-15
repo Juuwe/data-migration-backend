@@ -32,7 +32,7 @@ func (h *FeedHandler) Feed(c *gin.Context) {
 
 	if idStr == "" {
 		var published []service.MigrationMethodView
-		published, err = h.service.GetPublished(ctx)
+		published, err = h.service.GetPublishedMigrationMethods(ctx)
 		if err != nil || len(published) == 0 {
 			c.HTML(http.StatusNotFound, "feed.html", NewPageContext("Ошибка", "feed", false, FeedPageData{}))
 			return
@@ -47,9 +47,9 @@ func (h *FeedHandler) Feed(c *gin.Context) {
 		}
 
 		if nextStr == "true" {
-			method, err = h.service.GetNextPublishedAfterID(ctx, id)
+			method, err = h.service.GetNextPublishedMigrationMethodAfterID(ctx, id)
 		} else {
-			method, err = h.service.GetByID(ctx, id)
+			method, err = h.service.GetMigrationMethodByID(ctx, id)
 		}
 
 		if err != nil {

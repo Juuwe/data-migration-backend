@@ -20,7 +20,7 @@ func NewAddHandler(s *service.MigrationMethodService) *AddHandler {
 }
 
 func (h *AddHandler) Add(c *gin.Context) {
-	draft, err := h.s.GetDraft(c.Request.Context())
+	draft, err := h.s.GetMigrationMethodDraft(c.Request.Context())
 	if err != nil {
 		draft = service.MigrationMethodView{}
 	}

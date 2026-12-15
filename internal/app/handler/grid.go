@@ -35,9 +35,9 @@ func (h *GridHandler) Grid(c *gin.Context) {
 
 	if errMin != nil || errMax != nil {
 		minTime, maxTime = 0.01, 1.00
-		methods, err = h.service.GetPublished(ctx)
+		methods, err = h.service.GetPublishedMigrationMethods(ctx)
 	} else {
-		methods, err = h.service.GetPublishedByTime(ctx, minTime, maxTime)
+		methods, err = h.service.GetPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	}
 
 	if err != nil {
