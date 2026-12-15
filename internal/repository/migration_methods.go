@@ -32,7 +32,7 @@ func (r *PostgresRepository) Close() error {
 	return db.Close()
 }
 
-func (r *PostgresRepository) FindByID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindMigrationMethodByID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).First(&method, id).Error
@@ -46,7 +46,7 @@ func (r *PostgresRepository) FindByID(ctx context.Context, id int64) (ds.Migrati
 	return method, nil
 }
 
-func (r *PostgresRepository) FindNextPublishedAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
@@ -64,7 +64,7 @@ func (r *PostgresRepository) FindNextPublishedAfterID(ctx context.Context, id in
 	return method, nil
 }
 
-func (r *PostgresRepository) FindDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindMigrationMethodDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
@@ -81,7 +81,7 @@ func (r *PostgresRepository) FindDraft(ctx context.Context, creatorID int64) (ds
 	return method, nil
 }
 
-func (r *PostgresRepository) FindPublished(ctx context.Context) ([]ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindPublishedMigrationMethods(ctx context.Context) ([]ds.MigrationMethod, error) {
 	var methods []ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
@@ -95,7 +95,7 @@ func (r *PostgresRepository) FindPublished(ctx context.Context) ([]ds.MigrationM
 	return methods, nil
 }
 
-func (r *PostgresRepository) FindPublishedByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindPublishedMigrationMethodsByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error) {
 	var methods []ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).

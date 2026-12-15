@@ -31,7 +31,7 @@ func newTestRouter() *gin.Engine {
 	return router
 }
 
-func (feedRepositoryStub) FindByID(context.Context, int64) (ds.MigrationMethod, error) {
+func (feedRepositoryStub) FindMigrationMethodByID(context.Context, int64) (ds.MigrationMethod, error) {
 	return ds.MigrationMethod{}, ds.ErrMigrationMethodNotFound
 }
 
@@ -110,11 +110,11 @@ func multipartDraftRequest(t *testing.T) *http.Request {
 	return request
 }
 
-func (r *jsonRepositoryStub) FindPublished(context.Context) ([]ds.MigrationMethod, error) {
+func (r *jsonRepositoryStub) FindPublishedMigrationMethods(context.Context) ([]ds.MigrationMethod, error) {
 	return r.published, nil
 }
 
-func (r *jsonRepositoryStub) FindByID(_ context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *jsonRepositoryStub) FindMigrationMethodByID(_ context.Context, id int64) (ds.MigrationMethod, error) {
 	for _, method := range r.published {
 		if method.ID == id {
 			return method, nil
@@ -123,7 +123,7 @@ func (r *jsonRepositoryStub) FindByID(_ context.Context, id int64) (ds.Migration
 	return ds.MigrationMethod{}, ds.ErrMigrationMethodNotFound
 }
 
-func (r *jsonRepositoryStub) FindNextPublishedAfterID(_ context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *jsonRepositoryStub) FindNextPublishedMigrationMethodAfterID(_ context.Context, id int64) (ds.MigrationMethod, error) {
 	r.nextID = id
 	for _, method := range r.published {
 		if method.ID > id {
@@ -146,7 +146,7 @@ func (r *jsonRepositoryStub) CountLikesByMethodIDs(context.Context, []int64) (ma
 	return map[int64]int{}, nil
 }
 
-func (r *jsonRepositoryStub) FindDraft(context.Context, int64) (ds.MigrationMethod, error) {
+func (r *jsonRepositoryStub) FindMigrationMethodDraft(context.Context, int64) (ds.MigrationMethod, error) {
 	if r.draft.ID == 0 {
 		return ds.MigrationMethod{}, ds.ErrMigrationMethodNotFound
 	}
