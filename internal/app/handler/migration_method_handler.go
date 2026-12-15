@@ -19,7 +19,7 @@ func NewMigrationMethodHandler(s *service.MigrationMethodService) *MigrationMeth
 	return &MigrationMethodHandler{s: s}
 }
 
-func (h *MigrationMethodHandler) GetGrid(c *gin.Context) {
+func (h *MigrationMethodHandler) GetMigrationMethodsGrid(c *gin.Context) {
 	ctx := c.Request.Context()
 	currentUserID := currentCreatorID()
 
@@ -52,7 +52,7 @@ func (h *MigrationMethodHandler) GetGrid(c *gin.Context) {
 	c.JSON(http.StatusOK, page)
 }
 
-func (h *MigrationMethodHandler) GetFeedItem(c *gin.Context) {
+func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 	idStr, hasID := c.GetQuery("id")
 	ctx := c.Request.Context()
 	currentUserID := currentCreatorID()
@@ -110,7 +110,7 @@ func (h *MigrationMethodHandler) GetFeedItem(c *gin.Context) {
 	c.JSON(http.StatusOK, serializer.FeedResponse{Method: serializer.FeedMethod{MigrationMethod: method, IsLiked: isLiked}})
 }
 
-func (h *MigrationMethodHandler) ShowAddMethodPage(c *gin.Context) {
+func (h *MigrationMethodHandler) GetMigrationMethodDraft(c *gin.Context) {
 	draft, exists, err := h.s.GetDraft(c.Request.Context(), currentCreatorID())
 	if err != nil {
 		c.Status(http.StatusInternalServerError)
@@ -127,7 +127,7 @@ func (h *MigrationMethodHandler) ShowAddMethodPage(c *gin.Context) {
 	c.JSON(http.StatusOK, page)
 }
 
-func (h *MigrationMethodHandler) CreateDraftMethod(c *gin.Context) {
+func (h *MigrationMethodHandler) CreateMigrationMethodDraft(c *gin.Context) {
 	userID := currentCreatorID()
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, service.MaxUploadBytes)
 	form, err := c.MultipartForm()
@@ -169,7 +169,7 @@ func (h *MigrationMethodHandler) CreateDraftMethod(c *gin.Context) {
 	}
 	defer videoFile.Close()
 
-	draft, err := h.s.CreateDraftMethod(c.Request.Context(), form.Value["title"][0], userID,
+	draft, err := h.s.CreateMigrationMethodDraft(c.Request.Context(), form.Value["title"][0], userID,
 		service.MediaInput{Reader: imageFile, Size: imageHeader.Size},
 		service.MediaInput{Reader: videoFile, Size: videoHeader.Size})
 	if err != nil {
@@ -187,7 +187,7 @@ func (h *MigrationMethodHandler) CreateDraftMethod(c *gin.Context) {
 	c.JSON(http.StatusCreated, serializer.DraftResponse{Draft: draft})
 }
 
-func (h *MigrationMethodHandler) PublishDraftMethod(c *gin.Context) {
+func (h *MigrationMethodHandler) PublishMigrationMethodDraft(c *gin.Context) {
 	userID := currentCreatorID()
 	var request struct {
 		Description string  `json:"description"`
@@ -216,7 +216,7 @@ func (h *MigrationMethodHandler) PublishDraftMethod(c *gin.Context) {
 	c.JSON(http.StatusOK, serializer.MethodResponse{Method: method})
 }
 
-func (h *MigrationMethodHandler) SoftDeleteMethod(c *gin.Context) {
+func (h *MigrationMethodHandler) SoftDeleteMigrationMethod(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil || id <= 0 {
 		c.Status(http.StatusBadRequest)
