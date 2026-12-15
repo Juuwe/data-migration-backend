@@ -293,10 +293,10 @@ func TestCreateDraftMethod(t *testing.T) {
 	svc := NewMigrationMethodService(repo, NewMediaService(store))
 	image, video := mediaInputs()
 
-	view, err := svc.CreateDraftMethod(context.Background(), "  Быстрая миграция  ", 3, image, video)
+	view, err := svc.CreateMigrationMethodDraft(context.Background(), "  Быстрая миграция  ", 3, image, video)
 
 	if err != nil {
-		t.Fatalf("CreateDraftMethod() error = %v", err)
+		t.Fatalf("CreateMigrationMethodDraft() error = %v", err)
 	}
 	if repo.created == nil {
 		t.Fatal("repository Create() was not called")
@@ -326,10 +326,10 @@ func TestCreateDraftMethodRejectsSecondDraft(t *testing.T) {
 	svc := NewMigrationMethodService(repo)
 
 	image, video := mediaInputs()
-	_, err := svc.CreateDraftMethod(context.Background(), "Еще один", 1, image, video)
+	_, err := svc.CreateMigrationMethodDraft(context.Background(), "Еще один", 1, image, video)
 
 	if err == nil {
-		t.Fatal("CreateDraftMethod() error = nil, want duplicate draft error")
+		t.Fatal("CreateMigrationMethodDraft() error = nil, want duplicate draft error")
 	}
 	if repo.created != nil {
 		t.Fatal("repository Create() was called for a duplicate draft")
@@ -340,7 +340,7 @@ func TestCreateDraftMethodRequiresMedia(t *testing.T) {
 	repo := &repositoryStub{draftErr: ds.ErrMigrationMethodNotFound}
 	svc := NewMigrationMethodService(repo, NewMediaService(&objectStoreStub{}))
 	image, _ := mediaInputs()
-	if _, err := svc.CreateDraftMethod(context.Background(), "Услуга", 1, image, MediaInput{}); !errors.Is(err, ErrInvalidMedia) {
+	if _, err := svc.CreateMigrationMethodDraft(context.Background(), "Метод миграции", 1, image, MediaInput{}); !errors.Is(err, ErrInvalidMedia) {
 		t.Fatalf("error = %v, want ErrInvalidMedia", err)
 	}
 	if repo.created != nil {
@@ -354,7 +354,7 @@ func TestCreateDraftMethodCleansUpAfterDatabaseError(t *testing.T) {
 	store := &objectStoreStub{}
 	svc := NewMigrationMethodService(repo, NewMediaService(store))
 	image, video := mediaInputs()
-	if _, err := svc.CreateDraftMethod(context.Background(), "Услуга", 1, image, video); !errors.Is(err, wantErr) {
+	if _, err := svc.CreateMigrationMethodDraft(context.Background(), "Метод миграции", 1, image, video); !errors.Is(err, wantErr) {
 		t.Fatalf("error = %v, want database error", err)
 	}
 	if len(store.keys) != 2 || len(store.deleted) != 2 || store.deleted[0] != store.keys[0] || store.deleted[1] != store.keys[1] {
