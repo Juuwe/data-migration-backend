@@ -75,7 +75,7 @@ CREATE INDEX IF NOT EXISTS idx_migration_methods_status_time_id
     ON migration_methods (status, time_in_gb, id);
 ```
 
-Для существующей БД ничего делать не нужно: миграции из `migrations/` (кроме `init.sql`) применяются автоматически при старте сервиса (файлы встроены в бинарник через `go:embed`): индекс `002_indexes.sql` и поле `description_en` в `003_description_en.sql`. Команды `EXPLAIN ANALYZE` для сравнения с индексом и без него описаны в `docs/indexes.md`.
+Для существующей БД ничего делать не нужно: миграции из `migrations/` (кроме `init.sql`) применяются автоматически при старте сервиса (файлы встроены в бинарник через `go:embed`): индекс `002_indexes.sql` и поле `description_en` в `003_description_en.sql`.
 
 ## Генерация данных
 
