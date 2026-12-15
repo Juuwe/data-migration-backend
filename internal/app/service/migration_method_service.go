@@ -34,12 +34,12 @@ type MigrationMethodRepository interface {
 
 	CountMethodLikesByID(ctx context.Context, methodID int64) (int, error)
 	CountLikesByMethodIDs(ctx context.Context, methodIDs []int64) (map[int64]int, error)
-	IsLiked(ctx context.Context, methodID, userID int64) (bool, error)
+	IsMigrationMethodLiked(ctx context.Context, methodID, userID int64) (bool, error)
 
 	Create(ctx context.Context, method *ds.MigrationMethod) error
 	Update(ctx context.Context, method *ds.MigrationMethod) error
 	SoftDeleteSQL(ctx context.Context, id, creatorID int64) error
-	SetLike(ctx context.Context, methodID, userID int64, like int) error
+	SetMigrationMethodLike(ctx context.Context, methodID, userID int64, like int) error
 }
 
 type MigrationMethodService struct {
@@ -58,7 +58,7 @@ func NewMigrationMethodService(repo MigrationMethodRepository, media ...*MediaSe
 	}
 }
 
-func (s *MigrationMethodService) serializeMethod(m ds.MigrationMethod, likesCount int, currentUserID int64) serializer.MigrationMethod {
+func (s *MigrationMethodService) serializeMigrationMethod(m ds.MigrationMethod, likesCount int, currentUserID int64) serializer.MigrationMethod {
 	if s.media == nil {
 		return serializer.NewMethod(m, likesCount, currentUserID, DefaultImageURL, DefaultVideoURL)
 	}
@@ -67,16 +67,16 @@ func (s *MigrationMethodService) serializeMethod(m ds.MigrationMethod, likesCoun
 		s.media.publicURL(m.VideoKey, DefaultVideoURL))
 }
 
-func (s *MigrationMethodService) serializeSingleMethod(ctx context.Context, m *ds.MigrationMethod, currentUserID int64) (serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) serializeSingleMigrationMethod(ctx context.Context, m *ds.MigrationMethod, currentUserID int64) (serializer.MigrationMethod, error) {
 	likesCount, err := s.repo.CountMethodLikesByID(ctx, m.ID)
 	if err != nil {
 		log.Printf("[WARN] Failed to get likes count for method %d: %v", m.ID, err)
 	}
 
-	return s.serializeMethod(*m, likesCount, currentUserID), nil
+	return s.serializeMigrationMethod(*m, likesCount, currentUserID), nil
 }
 
-func (s *MigrationMethodService) serializeMethodList(ctx context.Context, methods []ds.MigrationMethod, currentUserID int64) ([]serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) serializeMigrationMethodList(ctx context.Context, methods []ds.MigrationMethod, currentUserID int64) ([]serializer.MigrationMethod, error) {
 	if len(methods) == 0 {
 		return make([]serializer.MigrationMethod, 0), nil
 	}
@@ -94,13 +94,13 @@ func (s *MigrationMethodService) serializeMethodList(ctx context.Context, method
 	migrationMethodViews := make([]serializer.MigrationMethod, len(methods))
 	for i := range methods {
 		id := methods[i].ID
-		migrationMethodViews[i] = s.serializeMethod(methods[i], likesMap[id], currentUserID)
+		migrationMethodViews[i] = s.serializeMigrationMethod(methods[i], likesMap[id], currentUserID)
 	}
 
 	return migrationMethodViews, nil
 }
 
-func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) (serializer.MigrationMethod, bool, error) {
+func (s *MigrationMethodService) GetMigrationMethodDraft(ctx context.Context, creatorID int64) (serializer.MigrationMethod, bool, error) {
 	draft, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {
@@ -108,19 +108,19 @@ func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) 
 		}
 		return serializer.MigrationMethod{}, false, err
 	}
-	return s.serializeMethod(draft, 0, creatorID), true, nil
+	return s.serializeMigrationMethod(draft, 0, creatorID), true, nil
 }
 
-func (s *MigrationMethodService) GetPublished(ctx context.Context, currentUserID int64) ([]serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) GetPublishedMigrationMethods(ctx context.Context, currentUserID int64) ([]serializer.MigrationMethod, error) {
 	methods, err := s.repo.FindPublishedMigrationMethods(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return s.serializeMethodList(ctx, methods, currentUserID)
+	return s.serializeMigrationMethodList(ctx, methods, currentUserID)
 }
 
-func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
 	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
 	if err != nil {
 		if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
@@ -137,10 +137,10 @@ func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id
 		m = published[0]
 	}
 
-	return s.serializeSingleMethod(ctx, &m, currentUserID)
+	return s.serializeSingleMigrationMethod(ctx, &m, currentUserID)
 }
 
-func (s *MigrationMethodService) GetByID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
 	m, err := s.repo.FindMigrationMethodByID(ctx, id)
 	if err != nil {
 		return serializer.MigrationMethod{}, err
@@ -150,20 +150,20 @@ func (s *MigrationMethodService) GetByID(ctx context.Context, id, currentUserID 
 		return serializer.MigrationMethod{}, ds.ErrMigrationMethodNotFound
 	}
 
-	return s.serializeSingleMethod(ctx, &m, currentUserID)
+	return s.serializeSingleMigrationMethod(ctx, &m, currentUserID)
 }
 
-func (s *MigrationMethodService) IsLiked(ctx context.Context, methodID, userID int64) (bool, error) {
-	return s.repo.IsLiked(ctx, methodID, userID)
+func (s *MigrationMethodService) IsMigrationMethodLiked(ctx context.Context, methodID, userID int64) (bool, error) {
+	return s.repo.IsMigrationMethodLiked(ctx, methodID, userID)
 }
 
-func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime, maxTime float64, currentUserID int64) ([]serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) GetPublishedMigrationMethodsByTime(ctx context.Context, minTime, maxTime float64, currentUserID int64) ([]serializer.MigrationMethod, error) {
 	methods, err := s.repo.FindPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	if err != nil {
 		return []serializer.MigrationMethod{}, err
 	}
 
-	return s.serializeMethodList(ctx, methods, currentUserID)
+	return s.serializeMigrationMethodList(ctx, methods, currentUserID)
 }
 
 func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context, title string, creatorID int64, imageInput, videoInput MediaInput) (serializer.MigrationMethod, error) {
@@ -175,7 +175,7 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 		return serializer.MigrationMethod{}, ErrDraftTitleTooLong
 	}
 
-	_, exists, err := s.GetDraft(ctx, creatorID)
+	_, exists, err := s.GetMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		return serializer.MigrationMethod{}, err
 	}
@@ -211,10 +211,10 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 	if err := s.repo.Create(ctx, &m); err != nil {
 		return serializer.MigrationMethod{}, errors.Join(err, s.media.cleanup(ctx, image.key, video.key))
 	}
-	return s.serializeMethod(m, 0, creatorID), nil
+	return s.serializeMigrationMethod(m, 0, creatorID), nil
 }
 
-func (s *MigrationMethodService) PublishDraft(ctx context.Context, creatorID int64, desc string, timeInGb, reliability float64) (serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) PublishMigrationMethodDraft(ctx context.Context, creatorID int64, desc string, timeInGb, reliability float64) (serializer.MigrationMethod, error) {
 	desc = strings.TrimSpace(desc)
 	if desc == "" {
 		return serializer.MigrationMethod{}, ErrInvalidDescription
@@ -244,10 +244,10 @@ func (s *MigrationMethodService) PublishDraft(ctx context.Context, creatorID int
 	if err := s.repo.Update(ctx, &draft); err != nil {
 		return serializer.MigrationMethod{}, err
 	}
-	return s.serializeSingleMethod(ctx, &draft, creatorID)
+	return s.serializeSingleMigrationMethod(ctx, &draft, creatorID)
 }
 
-func (s *MigrationMethodService) DeleteMethod(ctx context.Context, id, creatorID int64) error {
+func (s *MigrationMethodService) DeleteMigrationMethod(ctx context.Context, id, creatorID int64) error {
 	if id <= 0 {
 		return errors.New("некорректный ID")
 	}
@@ -256,7 +256,7 @@ func (s *MigrationMethodService) DeleteMethod(ctx context.Context, id, creatorID
 
 var ErrInvalidLike = errors.New("значение like должно быть 0 или 1")
 
-func (s *MigrationMethodService) SetLike(ctx context.Context, methodID, userID int64, like int) (serializer.MigrationMethodLike, error) {
+func (s *MigrationMethodService) SetMigrationMethodLike(ctx context.Context, methodID, userID int64, like int) (serializer.MigrationMethodLike, error) {
 	if methodID <= 0 || userID <= 0 {
 		return serializer.MigrationMethodLike{}, errors.New("некорректный ID")
 	}
@@ -272,7 +272,7 @@ func (s *MigrationMethodService) SetLike(ctx context.Context, methodID, userID i
 		return serializer.MigrationMethodLike{}, ds.ErrMigrationMethodNotFound
 	}
 
-	if err := s.repo.SetLike(ctx, methodID, userID, like); err != nil {
+	if err := s.repo.SetMigrationMethodLike(ctx, methodID, userID, like); err != nil {
 		return serializer.MigrationMethodLike{}, err
 	}
 	likesCount, err := s.repo.CountMethodLikesByID(ctx, methodID)

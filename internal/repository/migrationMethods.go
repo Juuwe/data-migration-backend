@@ -142,7 +142,7 @@ func (r *PosrtgresMigrationMethodsRepo) CountMethodLikesByID(ctx context.Context
 	return int(count), nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) IsLiked(ctx context.Context, methodID, userID int64) (bool, error) {
+func (r *PosrtgresMigrationMethodsRepo) IsMigrationMethodLiked(ctx context.Context, methodID, userID int64) (bool, error) {
 	var count int64
 	err := r.db.WithContext(ctx).
 		Model(&ds.MigrationMethodLike{}).
@@ -227,7 +227,7 @@ func (r *PosrtgresMigrationMethodsRepo) SoftDeleteSQL(ctx context.Context, id, c
 	return nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) SetLike(ctx context.Context, methodID, userID int64, like int) error {
+func (r *PosrtgresMigrationMethodsRepo) SetMigrationMethodLike(ctx context.Context, methodID, userID int64, like int) error {
 	if like == 1 {
 		entry := ds.MigrationMethodLike{MethodID: methodID, UserID: userID}
 		if err := r.db.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&entry).Error; err != nil {

@@ -30,17 +30,17 @@ func NewMethod(m ds.MigrationMethod, likesCount int, currentUserID int64, imageU
 
 type MigrationMethodLike struct {
 	ID         int64 `json:"id"`
-	IsLiked    bool  `json:"is_liked"`
+	IsMigrationMethodLiked    bool  `json:"is_liked"`
 	LikesCount int   `json:"likes_count"`
 }
 
 type FeedMethod struct {
 	MigrationMethod
-	IsLiked bool `json:"is_liked"`
+	IsMigrationMethodLiked bool `json:"is_liked"`
 }
 
 func NewLike(methodID int64, isLiked bool, likesCount int) MigrationMethodLike {
-	return MigrationMethodLike{ID: methodID, IsLiked: isLiked, LikesCount: likesCount}
+	return MigrationMethodLike{ID: methodID, IsMigrationMethodLiked: isLiked, LikesCount: likesCount}
 }
 
 type GridResponse struct {

@@ -12,7 +12,7 @@ GET-запросы, создание и публикация черновика,
 | POST | `/api/methods` | 201 — `draft`, заголовок `Location` | Создает черновик из `multipart/form-data`: `title`, `image`, `video`. | `CreateMigrationMethodDraft` |
 | PUT | `/api/methods/publish` | 200 — `method` | Публикует черновик; принимает JSON с `description`, `time_in_gb`, `reliability`. | `PublishMigrationMethodDraft` |
 | DELETE | `/api/methods/{id}` | 204 — без тела | Помечает свой метод миграции как удаленный. | `SoftDeleteMigrationMethod` |
-| POST | `/api/methods/{id}/like` | 200 — `method` с `id`, `is_liked`, `likes_count` | Ставит лайк при `{"like":1}`, снимает при `{"like":0}`. | `SetLike` |
+| POST | `/api/methods/{id}/like` | 200 — `method` с `id`, `is_liked`, `likes_count` | Ставит лайк при `{"like":1}`, снимает при `{"like":0}`. | `SetMigrationMethodLike` |
 | POST | `/api/users` | 201 — `id`, `email` | Регистрирует пользователя по `email` и `password`. | `Register` |
 | POST | `/api/users/login` | 501 — без тела | Заглушка входа. | `Authenticate` |
 | POST | `/api/users/logout` | 501 — без тела | Заглушка выхода. | `Logout` |
