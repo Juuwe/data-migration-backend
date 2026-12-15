@@ -51,7 +51,7 @@ func New(cfg Config) (*PosrtgresMigrationMethodsRepo, error) {
 	}, nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) FindByID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *PosrtgresMigrationMethodsRepo) FindMigrationMethodByID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).First(&method, id).Error
@@ -65,7 +65,7 @@ func (r *PosrtgresMigrationMethodsRepo) FindByID(ctx context.Context, id int64) 
 	return method, nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) FindNextPublishedAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *PosrtgresMigrationMethodsRepo) FindNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
@@ -83,7 +83,7 @@ func (r *PosrtgresMigrationMethodsRepo) FindNextPublishedAfterID(ctx context.Con
 	return method, nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) FindDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error) {
+func (r *PosrtgresMigrationMethodsRepo) FindMigrationMethodDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
@@ -100,7 +100,7 @@ func (r *PosrtgresMigrationMethodsRepo) FindDraft(ctx context.Context, creatorID
 	return method, nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) FindPublished(ctx context.Context) ([]ds.MigrationMethod, error) {
+func (r *PosrtgresMigrationMethodsRepo) FindPublishedMigrationMethods(ctx context.Context) ([]ds.MigrationMethod, error) {
 	var methods []ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
@@ -114,7 +114,7 @@ func (r *PosrtgresMigrationMethodsRepo) FindPublished(ctx context.Context) ([]ds
 	return methods, nil
 }
 
-func (r *PosrtgresMigrationMethodsRepo) FindPublishedByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error) {
+func (r *PosrtgresMigrationMethodsRepo) FindPublishedMigrationMethodsByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error) {
 	var methods []ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
