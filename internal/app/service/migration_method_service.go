@@ -26,14 +26,14 @@ var (
 )
 
 type MigrationMethodRepository interface {
-	FindByID(ctx context.Context, id int64) (ds.MigrationMethod, error)
-	FindNextPublishedAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error)
-	FindDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error)
-	FindPublishedByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error)
-	FindPublished(ctx context.Context) ([]ds.MigrationMethod, error)
-	FindPublishedPage(ctx context.Context, limit, offset int) ([]ds.MigrationMethod, int64, error)
-	FindPublishedByTimePage(ctx context.Context, ltime, rtime float64, limit, offset int) ([]ds.MigrationMethod, int64, error)
-	FindRandomPublishedIDs(ctx context.Context, limit int) ([]int64, error)
+	FindMigrationMethodByID(ctx context.Context, id int64) (ds.MigrationMethod, error)
+	FindNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error)
+	FindMigrationMethodDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error)
+	FindPublishedMigrationMethodsByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error)
+	FindPublishedMigrationMethods(ctx context.Context) ([]ds.MigrationMethod, error)
+	FindPublishedMigrationMethodsPage(ctx context.Context, limit, offset int) ([]ds.MigrationMethod, int64, error)
+	FindPublishedMigrationMethodsByTimePage(ctx context.Context, ltime, rtime float64, limit, offset int) ([]ds.MigrationMethod, int64, error)
+	FindRandomPublishedMigrationMethodIDs(ctx context.Context, limit int) ([]int64, error)
 
 	CountMethodLikesByID(ctx context.Context, methodID int64) (int, error)
 	CountLikesByMethodIDs(ctx context.Context, methodIDs []int64) (map[int64]int, error)
@@ -104,7 +104,7 @@ func (s *MigrationMethodService) serializeMethodList(ctx context.Context, method
 }
 
 func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) (serializer.MigrationMethod, bool, error) {
-	draft, err := s.repo.FindDraft(ctx, creatorID)
+	draft, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return serializer.MigrationMethod{}, false, nil
@@ -115,7 +115,7 @@ func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) 
 }
 
 func (s *MigrationMethodService) GetPublished(ctx context.Context, currentUserID int64) ([]serializer.MigrationMethod, error) {
-	methods, err := s.repo.FindPublished(ctx)
+	methods, err := s.repo.FindPublishedMigrationMethods(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +124,7 @@ func (s *MigrationMethodService) GetPublished(ctx context.Context, currentUserID
 }
 
 func (s *MigrationMethodService) GetPublishedPage(ctx context.Context, currentUserID int64, limit, offset int) ([]serializer.MigrationMethod, int64, error) {
-	methods, total, err := s.repo.FindPublishedPage(ctx, limit, offset)
+	methods, total, err := s.repo.FindPublishedMigrationMethodsPage(ctx, limit, offset)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -137,7 +137,7 @@ func (s *MigrationMethodService) GetPublishedPage(ctx context.Context, currentUs
 }
 
 func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
-	m, err := s.repo.FindNextPublishedAfterID(ctx, id)
+	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
 	if err != nil {
 		if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return serializer.MigrationMethod{}, err
@@ -146,7 +146,7 @@ func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id
 			return serializer.MigrationMethod{}, err
 		}
 
-		m, err = s.repo.FindNextPublishedAfterID(ctx, 0)
+		m, err = s.repo.FindNextPublishedMigrationMethodAfterID(ctx, 0)
 		if err != nil {
 			return serializer.MigrationMethod{}, err
 		}
@@ -156,7 +156,7 @@ func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id
 }
 
 func (s *MigrationMethodService) GetByID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
-	m, err := s.repo.FindByID(ctx, id)
+	m, err := s.repo.FindMigrationMethodByID(ctx, id)
 	if err != nil {
 		return serializer.MigrationMethod{}, err
 	}
@@ -173,7 +173,7 @@ func (s *MigrationMethodService) IsLiked(ctx context.Context, methodID, userID i
 }
 
 func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime, maxTime float64, currentUserID int64) ([]serializer.MigrationMethod, error) {
-	methods, err := s.repo.FindPublishedByTime(ctx, minTime, maxTime)
+	methods, err := s.repo.FindPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	if err != nil {
 		return nil, err
 	}
@@ -182,7 +182,7 @@ func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime
 }
 
 func (s *MigrationMethodService) GetPublishedByTimePage(ctx context.Context, minTime, maxTime float64, currentUserID int64, limit, offset int) ([]serializer.MigrationMethod, int64, error) {
-	methods, total, err := s.repo.FindPublishedByTimePage(ctx, minTime, maxTime, limit, offset)
+	methods, total, err := s.repo.FindPublishedMigrationMethodsByTimePage(ctx, minTime, maxTime, limit, offset)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -203,7 +203,7 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 		return serializer.MigrationMethod{}, ErrDraftTitleTooLong
 	}
 
-	_, err := s.repo.FindDraft(ctx, creatorID)
+	_, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err == nil {
 		return serializer.MigrationMethod{}, ErrDraftAlreadyExists
 	}
@@ -254,7 +254,7 @@ func (s *MigrationMethodService) PublishDraft(ctx context.Context, creatorID int
 		return serializer.MigrationMethod{}, ErrInvalidReliability
 	}
 
-	draft, err := s.repo.FindDraft(ctx, creatorID)
+	draft, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		return serializer.MigrationMethod{}, err
 	}
@@ -289,7 +289,7 @@ func (s *MigrationMethodService) SetLike(ctx context.Context, methodID, userID i
 		return serializer.MigrationMethodLike{}, ErrInvalidLike
 	}
 
-	method, err := s.repo.FindByID(ctx, methodID)
+	method, err := s.repo.FindMigrationMethodByID(ctx, methodID)
 	if err != nil {
 		return serializer.MigrationMethodLike{}, err
 	}

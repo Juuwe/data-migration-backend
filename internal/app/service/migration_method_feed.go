@@ -10,7 +10,7 @@ var ErrFeedEmpty = errors.New("feed is empty")
 const DefaultFeedSize = 100
 
 type FeedRepository interface {
-	FindRandomPublishedIDs(ctx context.Context, limit int) ([]int64, error)
+	FindRandomPublishedMigrationMethodIDs(ctx context.Context, limit int) ([]int64, error)
 }
 
 type FeedStore interface {
@@ -103,7 +103,7 @@ func (s *FeedService) create(ctx context.Context, sessionID string, start int) (
 	if start < 1 {
 		start = 1
 	}
-	ids, err := s.repo.FindRandomPublishedIDs(ctx, s.size)
+	ids, err := s.repo.FindRandomPublishedMigrationMethodIDs(ctx, s.size)
 	if err != nil {
 		return nil, 0, err
 	}

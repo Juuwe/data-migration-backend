@@ -66,45 +66,45 @@ type repositoryStub struct {
 	findDraftCreatorID int64
 }
 
-func (r *repositoryStub) FindByID(context.Context, int64) (ds.MigrationMethod, error) {
+func (r *repositoryStub) FindMigrationMethodByID(context.Context, int64) (ds.MigrationMethod, error) {
 	return r.method, r.methodErr
 }
 
-func (r *repositoryStub) FindNextPublishedAfterID(_ context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *repositoryStub) FindNextPublishedMigrationMethodAfterID(_ context.Context, id int64) (ds.MigrationMethod, error) {
 	if id == 0 && len(r.published) > 0 {
 		return r.published[0], nil
 	}
 	return r.method, r.methodErr
 }
 
-func (r *repositoryStub) FindDraft(_ context.Context, creatorID int64) (ds.MigrationMethod, error) {
+func (r *repositoryStub) FindMigrationMethodDraft(_ context.Context, creatorID int64) (ds.MigrationMethod, error) {
 	r.findDraftCreatorID = creatorID
 	return r.draft, r.draftErr
 }
 
-func (r *repositoryStub) FindPublishedByTime(context.Context, float64, float64) ([]ds.MigrationMethod, error) {
+func (r *repositoryStub) FindPublishedMigrationMethodsByTime(context.Context, float64, float64) ([]ds.MigrationMethod, error) {
 	return nil, nil
 }
 
-func (r *repositoryStub) FindPublished(context.Context) ([]ds.MigrationMethod, error) {
+func (r *repositoryStub) FindPublishedMigrationMethods(context.Context) ([]ds.MigrationMethod, error) {
 	return r.published, r.publishedErr
 }
 
-func (r *repositoryStub) FindPublishedPage(_ context.Context, limit, offset int) ([]ds.MigrationMethod, int64, error) {
+func (r *repositoryStub) FindPublishedMigrationMethodsPage(_ context.Context, limit, offset int) ([]ds.MigrationMethod, int64, error) {
 	if r.publishedErr != nil {
 		return nil, 0, r.publishedErr
 	}
 	return pageMethods(r.published, limit, offset), int64(len(r.published)), nil
 }
 
-func (r *repositoryStub) FindPublishedByTimePage(_ context.Context, _ float64, _ float64, limit, offset int) ([]ds.MigrationMethod, int64, error) {
+func (r *repositoryStub) FindPublishedMigrationMethodsByTimePage(_ context.Context, _ float64, _ float64, limit, offset int) ([]ds.MigrationMethod, int64, error) {
 	if r.publishedErr != nil {
 		return nil, 0, r.publishedErr
 	}
 	return pageMethods(r.published, limit, offset), int64(len(r.published)), nil
 }
 
-func (r *repositoryStub) FindRandomPublishedIDs(context.Context, int) ([]int64, error) {
+func (r *repositoryStub) FindRandomPublishedMigrationMethodIDs(context.Context, int) ([]int64, error) {
 	ids := make([]int64, len(r.published))
 	for i, method := range r.published {
 		ids[i] = method.ID
@@ -183,7 +183,7 @@ func TestGetDraftReturnsMissingDraftWithoutError(t *testing.T) {
 		t.Fatal("GetDraft() exists = true, want false")
 	}
 	if repo.findDraftCreatorID != 3 {
-		t.Fatalf("FindDraft() creator ID = %d, want 3", repo.findDraftCreatorID)
+		t.Fatalf("FindMigrationMethodDraft() creator ID = %d, want 3", repo.findDraftCreatorID)
 	}
 }
 
@@ -411,7 +411,7 @@ func TestPublishDraft(t *testing.T) {
 		t.Errorf("updated status = %q", repo.updated.Status)
 	}
 	if repo.findDraftCreatorID != 3 {
-		t.Errorf("FindDraft() creator ID = %d, want 3", repo.findDraftCreatorID)
+		t.Errorf("FindMigrationMethodDraft() creator ID = %d, want 3", repo.findDraftCreatorID)
 	}
 	if repo.updated.Description == nil {
 		t.Fatal("updated description is nil")

@@ -10,7 +10,7 @@ type feedRepositoryStub struct {
 	calls int
 }
 
-func (s *feedRepositoryStub) FindRandomPublishedIDs(context.Context, int) ([]int64, error) {
+func (s *feedRepositoryStub) FindRandomPublishedMigrationMethodIDs(context.Context, int) ([]int64, error) {
 	if s.calls >= len(s.sets) {
 		return s.sets[len(s.sets)-1], nil
 	}
