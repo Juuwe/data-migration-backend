@@ -94,13 +94,13 @@ func (s *MigrationMethodService) serializeMethodList(ctx context.Context, method
 		return nil, err
 	}
 
-	result := make([]serializer.MigrationMethod, len(methods))
+	migrationMethodViews := make([]serializer.MigrationMethod, len(methods))
 	for i := range methods {
 		id := methods[i].ID
-		result[i] = s.serializeMethod(methods[i], likesMap[id], currentUserID)
+		migrationMethodViews[i] = s.serializeMethod(methods[i], likesMap[id], currentUserID)
 	}
 
-	return result, nil
+	return migrationMethodViews, nil
 }
 
 func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) (serializer.MigrationMethod, bool, error) {
