@@ -88,30 +88,30 @@ func (s *MigrationMethodService) resolveMediaURL(ctx context.Context, rawURL, fa
 	return rawURL
 }
 
-func (s *MigrationMethodService) buildView(ctx context.Context, m ds.MigrationMethod, likesCount int) MigrationMethodView {
-	m.VideoURL = s.resolveMediaURL(ctx, m.VideoURL, DefaultVideoURL)
-	m.ImageURL = s.resolveMediaURL(ctx, m.ImageURL, DefaultImageURL)
+func (s *MigrationMethodService) buildView(ctx context.Context, migrationMethod ds.MigrationMethod, likesCount int) MigrationMethodView {
+	migrationMethod.VideoURL = s.resolveMediaURL(ctx, migrationMethod.VideoURL, DefaultVideoURL)
+	migrationMethod.ImageURL = s.resolveMediaURL(ctx, migrationMethod.ImageURL, DefaultImageURL)
 
 	view := MigrationMethodView{
-		MigrationMethod: m,
+		MigrationMethod: migrationMethod,
 		LikesCount:      likesCount,
 	}
-	if m.TimeInGb != nil {
-		view.TimeInGb = *m.TimeInGb
+	if migrationMethod.TimeInGb != nil {
+		view.TimeInGb = *migrationMethod.TimeInGb
 	}
-	if m.Reliability != nil {
-		view.Reliability = *m.Reliability
+	if migrationMethod.Reliability != nil {
+		view.Reliability = *migrationMethod.Reliability
 	}
 	return view
 }
 
-func (s *MigrationMethodService) buildSingleView(ctx context.Context, m *ds.MigrationMethod) (MigrationMethodView, error) {
-	likesCount, err := s.repo.CountMethodLikesByID(ctx, m.ID)
+func (s *MigrationMethodService) buildSingleView(ctx context.Context, migrationMethod *ds.MigrationMethod) (MigrationMethodView, error) {
+	likesCount, err := s.repo.CountMethodLikesByID(ctx, migrationMethod.ID)
 	if err != nil {
-		log.Printf("[WARN] Failed to get likes count for method %d: %v", m.ID, err)
+		log.Printf("[WARN] Failed to get likes count for method %d: %v", migrationMethod.ID, err)
 	}
 
-	return s.buildView(ctx, *m, likesCount), nil
+	return s.buildView(ctx, *migrationMethod, likesCount), nil
 }
 
 func (s *MigrationMethodService) buildViewList(ctx context.Context, methods []ds.MigrationMethod) ([]MigrationMethodView, error) {
@@ -131,8 +131,8 @@ func (s *MigrationMethodService) buildViewList(ctx context.Context, methods []ds
 
 	views := make([]MigrationMethodView, len(methods))
 	for i := range methods {
-		id := methods[i].ID
-		views[i] = s.buildView(ctx, methods[i], likesMap[id])
+		migrationMethodID := methods[i].ID
+		views[i] = s.buildView(ctx, methods[i], likesMap[migrationMethodID])
 	}
 
 	return views, nil
@@ -158,8 +158,8 @@ func (s *MigrationMethodService) GetPublishedMigrationMethods(ctx context.Contex
 	return s.buildViewList(ctx, methods)
 }
 
-func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (MigrationMethodView, error) {
-	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
+func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, migrationMethodID int64) (MigrationMethodView, error) {
+	migrationMethod, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, migrationMethodID)
 	if err != nil {
 		if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return MigrationMethodView{}, err
@@ -172,23 +172,23 @@ func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx cont
 		if len(published) == 0 {
 			return MigrationMethodView{}, ds.ErrMigrationMethodNotFound
 		}
-		m = published[0]
+		migrationMethod = published[0]
 	}
 
-	return s.buildSingleView(ctx, &m)
+	return s.buildSingleView(ctx, &migrationMethod)
 }
 
-func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, id int64) (MigrationMethodView, error) {
-	m, err := s.repo.FindMigrationMethodByID(ctx, id)
+func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, migrationMethodID int64) (MigrationMethodView, error) {
+	migrationMethod, err := s.repo.FindMigrationMethodByID(ctx, migrationMethodID)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
 
-	if !m.IsPublished() {
+	if !migrationMethod.IsPublished() {
 		return MigrationMethodView{}, ds.ErrMigrationMethodNotFound
 	}
 
-	return s.buildSingleView(ctx, &m)
+	return s.buildSingleView(ctx, &migrationMethod)
 }
 
 func (s *MigrationMethodService) GetPublishedMigrationMethodsByTime(ctx context.Context, minTime, maxTime float64) ([]MigrationMethodView, error) {
@@ -217,12 +217,12 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 		return errors.New("черновик уже существует")
 	}
 
-	m := ds.MigrationMethod{
+	migrationMethod := ds.MigrationMethod{
 		Title:     title,
 		Status:    ds.StatusDraft,
 		CreatorID: creatorID,
 	}
-	return s.repo.Create(ctx, &m)
+	return s.repo.Create(ctx, &migrationMethod)
 }
 
 func (s *MigrationMethodService) PublishMigrationMethodDraft(ctx context.Context, creatorID int64, desc string, timeInGb, reliability float64) error {
@@ -255,9 +255,9 @@ func (s *MigrationMethodService) PublishMigrationMethodDraft(ctx context.Context
 	return s.repo.Update(ctx, &draft)
 }
 
-func (s *MigrationMethodService) DeleteMigrationMethod(ctx context.Context, id int64) error {
-	if id <= 0 {
+func (s *MigrationMethodService) DeleteMigrationMethod(ctx context.Context, migrationMethodID int64) error {
+	if migrationMethodID <= 0 {
 		return errors.New("некорректный ID")
 	}
-	return s.repo.SoftDeleteSQL(ctx, id)
+	return s.repo.SoftDeleteSQL(ctx, migrationMethodID)
 }
