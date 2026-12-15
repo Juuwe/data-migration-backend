@@ -48,7 +48,7 @@ func (s *MigrationMethodService) buildView(ctx context.Context, m model.Migratio
 }
 
 func (s *MigrationMethodService) GetDraft(ctx context.Context) (MigrationMethodView, error) {
-	draft, err := s.repo.FindDraft(ctx)
+	draft, err := s.repo.FindMigrationMethodDraft(ctx)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
@@ -56,7 +56,7 @@ func (s *MigrationMethodService) GetDraft(ctx context.Context) (MigrationMethodV
 }
 
 func (s *MigrationMethodService) GetPublished(ctx context.Context) ([]MigrationMethodView, error) {
-	methods, err := s.repo.FindPublished(ctx)
+	methods, err := s.repo.FindPublishedMigrationMethods(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func (s *MigrationMethodService) GetPublished(ctx context.Context) ([]MigrationM
 }
 
 func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id int) (MigrationMethodView, error) {
-	m, err := s.repo.FindNextPublishedAfterID(ctx, id)
+	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
@@ -77,7 +77,7 @@ func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id
 }
 
 func (s *MigrationMethodService) GetByID(ctx context.Context, id int) (MigrationMethodView, error) {
-	m, err := s.repo.FindByID(ctx, id)
+	m, err := s.repo.FindMigrationMethodByID(ctx, id)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
@@ -90,7 +90,7 @@ func (s *MigrationMethodService) GetByID(ctx context.Context, id int) (Migration
 }
 
 func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime, maxTime float64) ([]MigrationMethodView, error) {
-	methods, err := s.repo.FindPublishedByTime(ctx, minTime, maxTime)
+	methods, err := s.repo.FindPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	if err != nil {
 		return []MigrationMethodView{}, err
 	}

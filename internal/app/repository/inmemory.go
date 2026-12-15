@@ -117,7 +117,7 @@ func NewInMemoryMigrationRepository() *InMemoryMigrationMethodRepository {
 	return &InMemoryMigrationMethodRepository{migrationMethods: migrationsMethods}
 }
 
-func (r *InMemoryMigrationMethodRepository) FindByID(ctx context.Context, id int) (model.MigrationMethod, error) {
+func (r *InMemoryMigrationMethodRepository) FindMigrationMethodByID(ctx context.Context, id int) (model.MigrationMethod, error) {
 	for _, m := range r.migrationMethods {
 		if m.ID == id {
 			return m, nil
@@ -127,7 +127,7 @@ func (r *InMemoryMigrationMethodRepository) FindByID(ctx context.Context, id int
 	return model.MigrationMethod{}, errors.New("method not found")
 }
 
-func (r *InMemoryMigrationMethodRepository) FindNextPublishedAfterID(ctx context.Context, id int) (model.MigrationMethod, error) {
+func (r *InMemoryMigrationMethodRepository) FindNextPublishedMigrationMethodAfterID(ctx context.Context, id int) (model.MigrationMethod, error) {
 	currentIndex := -1
 	for i, m := range r.migrationMethods {
 		if m.ID == id {
@@ -149,7 +149,7 @@ func (r *InMemoryMigrationMethodRepository) FindNextPublishedAfterID(ctx context
 	return model.MigrationMethod{}, errors.New("это последняя опубликованная миграция")
 }
 
-func (r *InMemoryMigrationMethodRepository) FindDraft(ctx context.Context) (model.MigrationMethod, error) {
+func (r *InMemoryMigrationMethodRepository) FindMigrationMethodDraft(ctx context.Context) (model.MigrationMethod, error) {
 	for _, m := range r.migrationMethods {
 		if m.IsDraft() {
 			return m, nil
@@ -159,7 +159,7 @@ func (r *InMemoryMigrationMethodRepository) FindDraft(ctx context.Context) (mode
 	return model.MigrationMethod{}, errors.New("черновиков не найдено")
 }
 
-func (r *InMemoryMigrationMethodRepository) FindPublishedByTime(ctx context.Context, ltime, rtime float64) ([]model.MigrationMethod, error) {
+func (r *InMemoryMigrationMethodRepository) FindPublishedMigrationMethodsByTime(ctx context.Context, ltime, rtime float64) ([]model.MigrationMethod, error) {
 	var filtered []model.MigrationMethod
 
 	for _, m := range r.migrationMethods {
@@ -175,7 +175,7 @@ func (r *InMemoryMigrationMethodRepository) FindPublishedByTime(ctx context.Cont
 	return filtered, nil
 }
 
-func (r *InMemoryMigrationMethodRepository) FindPublished(ctx context.Context) ([]model.MigrationMethod, error) {
+func (r *InMemoryMigrationMethodRepository) FindPublishedMigrationMethods(ctx context.Context) ([]model.MigrationMethod, error) {
 	var published []model.MigrationMethod
 
 	for _, m := range r.migrationMethods {

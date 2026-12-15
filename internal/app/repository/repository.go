@@ -6,9 +6,9 @@ import (
 )
 
 type MigrationMethodRepository interface {
-	FindByID(ctx context.Context, ID int) (model.MigrationMethod, error)
-	FindNextPublishedAfterID(ctx context.Context, ID int) (model.MigrationMethod, error)
-	FindDraft(ctx context.Context) (model.MigrationMethod, error)
-	FindPublishedByTime(ctx context.Context, ltime, rtime float64) ([]model.MigrationMethod, error)
-	FindPublished(ctx context.Context) ([]model.MigrationMethod, error)
+	FindMigrationMethodByID(ctx context.Context, ID int) (model.MigrationMethod, error)
+	FindNextPublishedMigrationMethodAfterID(ctx context.Context, ID int) (model.MigrationMethod, error)
+	FindMigrationMethodDraft(ctx context.Context) (model.MigrationMethod, error)
+	FindPublishedMigrationMethodsByTime(ctx context.Context, ltime, rtime float64) ([]model.MigrationMethod, error)
+	FindPublishedMigrationMethods(ctx context.Context) ([]model.MigrationMethod, error)
 }
