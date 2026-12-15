@@ -58,22 +58,22 @@ func NewMigrationMethodService(repo MigrationMethodRepository, media ...*MediaSe
 	}
 }
 
-func (s *MigrationMethodService) serializeMigrationMethod(m ds.MigrationMethod, likesCount int, currentUserID int64) serializer.MigrationMethod {
+func (s *MigrationMethodService) serializeMigrationMethod(migrationMethod ds.MigrationMethod, likesCount int, currentUserID int64) serializer.MigrationMethod {
 	if s.media == nil {
-		return serializer.NewMethod(m, likesCount, currentUserID, DefaultImageURL, DefaultVideoURL)
+		return serializer.NewMethod(migrationMethod, likesCount, currentUserID, DefaultImageURL, DefaultVideoURL)
 	}
-	return serializer.NewMethod(m, likesCount, currentUserID,
-		s.media.publicURL(m.ImageKey, DefaultImageURL),
-		s.media.publicURL(m.VideoKey, DefaultVideoURL))
+	return serializer.NewMethod(migrationMethod, likesCount, currentUserID,
+		s.media.publicURL(migrationMethod.ImageKey, DefaultImageURL),
+		s.media.publicURL(migrationMethod.VideoKey, DefaultVideoURL))
 }
 
-func (s *MigrationMethodService) serializeSingleMigrationMethod(ctx context.Context, m ds.MigrationMethod, currentUserID int64) (serializer.MigrationMethod, error) {
-	likesCount, err := s.repo.CountMethodLikesByID(ctx, m.ID)
+func (s *MigrationMethodService) serializeSingleMigrationMethod(ctx context.Context, migrationMethod ds.MigrationMethod, currentUserID int64) (serializer.MigrationMethod, error) {
+	likesCount, err := s.repo.CountMethodLikesByID(ctx, migrationMethod.ID)
 	if err != nil {
 		return serializer.MigrationMethod{}, err
 	}
 
-	return s.serializeMigrationMethod(m, likesCount, currentUserID), nil
+	return s.serializeMigrationMethod(migrationMethod, likesCount, currentUserID), nil
 }
 
 func (s *MigrationMethodService) serializeMigrationMethodList(ctx context.Context, methods []ds.MigrationMethod, currentUserID int64) ([]serializer.MigrationMethod, error) {
@@ -93,8 +93,8 @@ func (s *MigrationMethodService) serializeMigrationMethodList(ctx context.Contex
 
 	migrationMethodViews := make([]serializer.MigrationMethod, len(methods))
 	for i := range methods {
-		id := methods[i].ID
-		migrationMethodViews[i] = s.serializeMigrationMethod(methods[i], likesMap[id], currentUserID)
+		migrationMethodID := methods[i].ID
+		migrationMethodViews[i] = s.serializeMigrationMethod(methods[i], likesMap[migrationMethodID], currentUserID)
 	}
 
 	return migrationMethodViews, nil
@@ -120,36 +120,36 @@ func (s *MigrationMethodService) GetPublishedMigrationMethods(ctx context.Contex
 	return s.serializeMigrationMethodList(ctx, methods, currentUserID)
 }
 
-func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
-	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
+func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, migrationMethodID, currentUserID int64) (serializer.MigrationMethod, error) {
+	migrationMethod, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, migrationMethodID)
 	if err != nil {
 		if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return serializer.MigrationMethod{}, err
 		}
-		if id == 0 {
+		if migrationMethodID == 0 {
 			return serializer.MigrationMethod{}, err
 		}
 
-		m, err = s.repo.FindNextPublishedMigrationMethodAfterID(ctx, 0)
+		migrationMethod, err = s.repo.FindNextPublishedMigrationMethodAfterID(ctx, 0)
 		if err != nil {
 			return serializer.MigrationMethod{}, err
 		}
 	}
 
-	return s.serializeSingleMigrationMethod(ctx, m, currentUserID)
+	return s.serializeSingleMigrationMethod(ctx, migrationMethod, currentUserID)
 }
 
-func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, id, currentUserID int64) (serializer.MigrationMethod, error) {
-	m, err := s.repo.FindMigrationMethodByID(ctx, id)
+func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, migrationMethodID, currentUserID int64) (serializer.MigrationMethod, error) {
+	migrationMethod, err := s.repo.FindMigrationMethodByID(ctx, migrationMethodID)
 	if err != nil {
 		return serializer.MigrationMethod{}, err
 	}
 
-	if !m.IsPublished() {
+	if !migrationMethod.IsPublished() {
 		return serializer.MigrationMethod{}, ds.ErrMigrationMethodNotFound
 	}
 
-	return s.serializeSingleMigrationMethod(ctx, m, currentUserID)
+	return s.serializeSingleMigrationMethod(ctx, migrationMethod, currentUserID)
 }
 
 func (s *MigrationMethodService) IsMigrationMethodLiked(ctx context.Context, methodID, userID int64) (bool, error) {
@@ -200,17 +200,17 @@ func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context,
 		return serializer.MigrationMethod{}, errors.Join(err, s.media.cleanup(ctx, image.key, video.key))
 	}
 
-	m := ds.MigrationMethod{
+	migrationMethod := ds.MigrationMethod{
 		Title:     title,
 		Status:    ds.StatusDraft,
 		CreatorID: creatorID,
 		ImageKey:  image.key,
 		VideoKey:  video.key,
 	}
-	if err := s.repo.Create(ctx, &m); err != nil {
+	if err := s.repo.Create(ctx, &migrationMethod); err != nil {
 		return serializer.MigrationMethod{}, errors.Join(err, s.media.cleanup(ctx, image.key, video.key))
 	}
-	return s.serializeMigrationMethod(m, 0, creatorID), nil
+	return s.serializeMigrationMethod(migrationMethod, 0, creatorID), nil
 }
 
 func (s *MigrationMethodService) PublishMigrationMethodDraft(ctx context.Context, creatorID int64, desc string, timeInGb, reliability float64) (serializer.MigrationMethod, error) {
@@ -243,11 +243,11 @@ func (s *MigrationMethodService) PublishMigrationMethodDraft(ctx context.Context
 	return s.serializeSingleMigrationMethod(ctx, draft, creatorID)
 }
 
-func (s *MigrationMethodService) DeleteMigrationMethod(ctx context.Context, id, creatorID int64) error {
-	if id <= 0 {
+func (s *MigrationMethodService) DeleteMigrationMethod(ctx context.Context, migrationMethodID, creatorID int64) error {
+	if migrationMethodID <= 0 {
 		return errors.New("некорректный ID")
 	}
-	return s.repo.SoftDelete(ctx, id, creatorID)
+	return s.repo.SoftDelete(ctx, migrationMethodID, creatorID)
 }
 
 var ErrInvalidLike = errors.New("значение like должно быть 0 или 1")
