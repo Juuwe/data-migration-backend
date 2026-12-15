@@ -36,10 +36,10 @@ func (r *PostgresRepository) Close() error {
 	return db.Close()
 }
 
-func (r *PostgresRepository) FindMigrationMethodByID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindMigrationMethodByID(ctx context.Context, migrationMethodID int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
-	err := r.db.WithContext(ctx).First(&method, id).Error
+	err := r.db.WithContext(ctx).First(&method, migrationMethodID).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return ds.MigrationMethod{}, ds.ErrMigrationMethodNotFound
@@ -50,11 +50,11 @@ func (r *PostgresRepository) FindMigrationMethodByID(ctx context.Context, id int
 	return method, nil
 }
 
-func (r *PostgresRepository) FindNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error) {
+func (r *PostgresRepository) FindNextPublishedMigrationMethodAfterID(ctx context.Context, migrationMethodID int64) (ds.MigrationMethod, error) {
 	var method ds.MigrationMethod
 
 	err := r.db.WithContext(ctx).
-		Where("id > ? AND status = ?", id, ds.StatusPublished).
+		Where("id > ? AND status = ?", migrationMethodID, ds.StatusPublished).
 		Order("id ASC").
 		First(&method).Error
 
@@ -250,20 +250,20 @@ func (r *PostgresRepository) CountLikesByMethodIDs(ctx context.Context, methodID
 	return likesMap, nil
 }
 
-func (r *PostgresRepository) Create(ctx context.Context, m *ds.MigrationMethod) error {
-	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+func (r *PostgresRepository) Create(ctx context.Context, migrationMethod *ds.MigrationMethod) error {
+	if err := r.db.WithContext(ctx).Create(migrationMethod).Error; err != nil {
 		return fmt.Errorf("create migration method: %w", err)
 	}
 	return nil
 }
 
-func (r *PostgresRepository) Update(ctx context.Context, m *ds.MigrationMethod) error {
-	migrationMethodOperation := r.db.WithContext(ctx).Model(m).Where("status = ?", ds.StatusDraft).Updates(map[string]any{
-		"description":  m.Description,
-		"time_in_gb":   m.TimeInGb,
-		"reliability":  m.Reliability,
-		"status":       m.Status,
-		"published_at": m.PublishedAt,
+func (r *PostgresRepository) Update(ctx context.Context, migrationMethod *ds.MigrationMethod) error {
+	migrationMethodOperation := r.db.WithContext(ctx).Model(migrationMethod).Where("status = ?", ds.StatusDraft).Updates(map[string]any{
+		"description":  migrationMethod.Description,
+		"time_in_gb":   migrationMethod.TimeInGb,
+		"reliability":  migrationMethod.Reliability,
+		"status":       migrationMethod.Status,
+		"published_at": migrationMethod.PublishedAt,
 	})
 	if migrationMethodOperation.Error != nil {
 		return fmt.Errorf("update migration method: %w", migrationMethodOperation.Error)
@@ -274,9 +274,9 @@ func (r *PostgresRepository) Update(ctx context.Context, m *ds.MigrationMethod) 
 	return nil
 }
 
-func (r *PostgresRepository) SoftDelete(ctx context.Context, id, creatorID int64) error {
+func (r *PostgresRepository) SoftDelete(ctx context.Context, migrationMethodID, creatorID int64) error {
 	migrationMethodOperation := r.db.WithContext(ctx).Model(&ds.MigrationMethod{}).
-		Where("id = ? AND creator_id = ? AND status IN ?", id, creatorID, []ds.Status{ds.StatusDraft, ds.StatusPublished}).
+		Where("id = ? AND creator_id = ? AND status IN ?", migrationMethodID, creatorID, []ds.Status{ds.StatusDraft, ds.StatusPublished}).
 		Update("status", ds.StatusDeleted)
 	if migrationMethodOperation.Error != nil {
 		return fmt.Errorf("delete migration method: %w", migrationMethodOperation.Error)
