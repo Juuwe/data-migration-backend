@@ -25,6 +25,6 @@ func (h *AddHandler) Add(c *gin.Context) {
 		draft = service.MigrationMethodView{}
 	}
 
-	page := NewPageContext("Новая услуга миграции", "add", true, AddPageData{Draft: draft})
+	page := NewPageContext("Новый метод миграции миграции", "add", true, AddPageData{Draft: draft})
 	c.HTML(http.StatusOK, "add", page)
 }
