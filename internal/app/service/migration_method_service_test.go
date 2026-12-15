@@ -237,10 +237,10 @@ func TestCreateDraftMethod(t *testing.T) {
 	repo := &repositoryStub{draftErr: ds.ErrMigrationMethodNotFound}
 	svc := NewMigrationMethodService(repo)
 
-	err := svc.CreateDraftMethod(context.Background(), "  Быстрая миграция  ", 3)
+	err := svc.CreateMigrationMethodDraft(context.Background(), "  Быстрая миграция  ", 3)
 
 	if err != nil {
-		t.Fatalf("CreateDraftMethod() error = %v", err)
+		t.Fatalf("CreateMigrationMethodDraft() error = %v", err)
 	}
 	if repo.created == nil {
 		t.Fatal("repository Create() was not called")
@@ -260,10 +260,10 @@ func TestCreateDraftMethodRejectsSecondDraft(t *testing.T) {
 	repo := &repositoryStub{draft: ds.MigrationMethod{ID: 1, Status: ds.StatusDraft}}
 	svc := NewMigrationMethodService(repo)
 
-	err := svc.CreateDraftMethod(context.Background(), "Еще один", 1)
+	err := svc.CreateMigrationMethodDraft(context.Background(), "Еще один", 1)
 
 	if err == nil {
-		t.Fatal("CreateDraftMethod() error = nil, want duplicate draft error")
+		t.Fatal("CreateMigrationMethodDraft() error = nil, want duplicate draft error")
 	}
 	if repo.created != nil {
 		t.Fatal("repository Create() was called for a duplicate draft")

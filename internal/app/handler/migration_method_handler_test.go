@@ -24,7 +24,7 @@ func TestGetFeedItemNotFoundReturnsEmpty404(t *testing.T) {
 
 	svc := service.NewMigrationMethodService(feedRepositoryStub{})
 	router := gin.New()
-	router.GET("/feed", NewMigrationMethodHandler(svc).GetFeedItem)
+	router.GET("/feed", NewMigrationMethodHandler(svc).GetMigrationMethodFeedItem)
 
 	response := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/feed?id=999", nil)

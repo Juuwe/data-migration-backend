@@ -47,13 +47,13 @@ func NewRouter(svc *service.MigrationMethodService) *gin.Engine {
 
 	migrationMethodsHandler := handler.NewMigrationMethodHandler(svc)
 
-	r.GET("/feed", migrationMethodsHandler.GetFeedItem)
-	r.GET("/grid", migrationMethodsHandler.GetGrid)
-	r.GET("/add", migrationMethodsHandler.ShowAddMethodPage)
+	r.GET("/feed", migrationMethodsHandler.GetMigrationMethodFeedItem)
+	r.GET("/grid", migrationMethodsHandler.GetMigrationMethodsGrid)
+	r.GET("/add", migrationMethodsHandler.GetMigrationMethodDraft)
 
-	r.POST("/add", migrationMethodsHandler.CreateDraftMethod)
-	r.POST("/add/publish", migrationMethodsHandler.PublishDraftMethod)
-	r.POST("/methods/:id/delete", migrationMethodsHandler.SoftDeleteMethod)
+	r.POST("/add", migrationMethodsHandler.CreateMigrationMethodDraft)
+	r.POST("/add/publish", migrationMethodsHandler.PublishMigrationMethodDraft)
+	r.POST("/methods/:id/delete", migrationMethodsHandler.SoftDeleteMigrationMethod)
 
 	return r
 }

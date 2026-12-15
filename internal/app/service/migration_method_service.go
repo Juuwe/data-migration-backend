@@ -200,7 +200,7 @@ func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime
 	return s.buildViewList(ctx, methods)
 }
 
-func (s *MigrationMethodService) CreateDraftMethod(ctx context.Context, title string, creatorID int64) error {
+func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context, title string, creatorID int64) error {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return errors.New("название не может быть пустым")

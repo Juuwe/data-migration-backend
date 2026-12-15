@@ -50,7 +50,7 @@ func NewMigrationMethodHandler(s *service.MigrationMethodService) *MigrationMeth
 	return &MigrationMethodHandler{s: s}
 }
 
-func (h *MigrationMethodHandler) GetGrid(c *gin.Context) {
+func (h *MigrationMethodHandler) GetMigrationMethodsGrid(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	minTime, errMin := strconv.ParseFloat(c.Query("min_time"), 64)
@@ -81,7 +81,7 @@ func (h *MigrationMethodHandler) GetGrid(c *gin.Context) {
 	c.HTML(http.StatusOK, "grid", page)
 }
 
-func (h *MigrationMethodHandler) GetFeedItem(c *gin.Context) {
+func (h *MigrationMethodHandler) GetMigrationMethodFeedItem(c *gin.Context) {
 	idStr := c.Query("id")
 	nextStr := c.Query("next")
 	ctx := c.Request.Context()
@@ -123,7 +123,7 @@ func (h *MigrationMethodHandler) GetFeedItem(c *gin.Context) {
 	c.HTML(http.StatusOK, "feed", page)
 }
 
-func (h *MigrationMethodHandler) ShowAddMethodPage(c *gin.Context) {
+func (h *MigrationMethodHandler) GetMigrationMethodDraft(c *gin.Context) {
 	draft, exists, err := h.s.GetDraft(c.Request.Context(), 1)
 	if err != nil {
 		c.HTML(http.StatusInternalServerError, "add", NewPageContext("Ошибка", "add", true, AddPageData{
@@ -132,20 +132,20 @@ func (h *MigrationMethodHandler) ShowAddMethodPage(c *gin.Context) {
 		return
 	}
 
-	page := NewPageContext("Новая услуга миграции", "add", true, AddPageData{
+	page := NewPageContext("Новый метод миграции миграции", "add", true, AddPageData{
 		Draft:  draft,
 		Exists: exists,
 	})
 	c.HTML(http.StatusOK, "add", page)
 }
 
-func (h *MigrationMethodHandler) CreateDraftMethod(c *gin.Context) {
+func (h *MigrationMethodHandler) CreateMigrationMethodDraft(c *gin.Context) {
 	userID := int64(1)
 	title := c.PostForm("title")
 
-	err := h.s.CreateDraftMethod(c.Request.Context(), title, userID)
+	err := h.s.CreateMigrationMethodDraft(c.Request.Context(), title, userID)
 	if err != nil {
-		page := NewPageContext("Новая услуга миграции", "add", true, AddPageData{
+		page := NewPageContext("Новый метод миграции миграции", "add", true, AddPageData{
 			Error: err.Error(),
 		})
 		c.HTML(http.StatusBadRequest, "add", page)
@@ -155,7 +155,7 @@ func (h *MigrationMethodHandler) CreateDraftMethod(c *gin.Context) {
 	c.Redirect(http.StatusSeeOther, "/add")
 }
 
-func (h *MigrationMethodHandler) PublishDraftMethod(c *gin.Context) {
+func (h *MigrationMethodHandler) PublishMigrationMethodDraft(c *gin.Context) {
 	userID := int64(1)
 	desc := c.PostForm("description")
 	timeInGb, timeErr := strconv.ParseFloat(c.PostForm("time_in_gb"), 64)
@@ -176,7 +176,7 @@ func (h *MigrationMethodHandler) PublishDraftMethod(c *gin.Context) {
 
 func (h *MigrationMethodHandler) renderPublishError(c *gin.Context, userID int64, message string) {
 	draft, exists, _ := h.s.GetDraft(c.Request.Context(), userID)
-	page := NewPageContext("Новая услуга миграции", "add", true, AddPageData{
+	page := NewPageContext("Новый метод миграции миграции", "add", true, AddPageData{
 		Draft:  draft,
 		Exists: exists,
 		Error:  message,
@@ -184,7 +184,7 @@ func (h *MigrationMethodHandler) renderPublishError(c *gin.Context, userID int64
 	c.HTML(http.StatusBadRequest, "add", page)
 }
 
-func (h *MigrationMethodHandler) SoftDeleteMethod(c *gin.Context) {
+func (h *MigrationMethodHandler) SoftDeleteMigrationMethod(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		c.String(http.StatusBadRequest, "Некорректный ID")
