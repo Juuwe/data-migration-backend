@@ -28,22 +28,22 @@ type MigrationMethodView struct {
 	LikesCount int
 }
 
-func (s *MigrationMethodService) buildView(ctx context.Context, m model.MigrationMethod) MigrationMethodView {
-	videoURL, err := s.storage.GetURL(ctx, m.VideoKey)
+func (s *MigrationMethodService) buildView(ctx context.Context, migrationMethod model.MigrationMethod) MigrationMethodView {
+	videoURL, err := s.storage.GetURL(ctx, migrationMethod.VideoKey)
 	if err != nil {
-		log.Printf("[ERROR] Failed to get video URL for key '%s': %v", m.VideoKey, err)
+		log.Printf("[ERROR] Failed to get video URL for key '%s': %v", migrationMethod.VideoKey, err)
 	}
 
-	imageURL, err := s.storage.GetURL(ctx, m.ImageKey)
+	imageURL, err := s.storage.GetURL(ctx, migrationMethod.ImageKey)
 	if err != nil {
-		log.Printf("[ERROR] Failed to get image URL for key '%s': %v", m.ImageKey, err)
+		log.Printf("[ERROR] Failed to get image URL for key '%s': %v", migrationMethod.ImageKey, err)
 	}
 
 	return MigrationMethodView{
-		MigrationMethod: m,
+		MigrationMethod: migrationMethod,
 		VideoURL:        videoURL,
 		ImageURL:        imageURL,
-		LikesCount:      len(m.Likes),
+		LikesCount:      len(migrationMethod.Likes),
 	}
 }
 
@@ -62,31 +62,31 @@ func (s *MigrationMethodService) GetPublishedMigrationMethods(ctx context.Contex
 	}
 
 	views := make([]MigrationMethodView, len(methods))
-	for i, m := range methods {
-		views[i] = s.buildView(ctx, m)
+	for i, migrationMethod := range methods {
+		views[i] = s.buildView(ctx, migrationMethod)
 	}
 	return views, nil
 }
 
-func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, id int) (MigrationMethodView, error) {
-	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
+func (s *MigrationMethodService) GetNextPublishedMigrationMethodAfterID(ctx context.Context, migrationMethodID int) (MigrationMethodView, error) {
+	migrationMethod, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, migrationMethodID)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
-	return s.buildView(ctx, m), nil
+	return s.buildView(ctx, migrationMethod), nil
 }
 
-func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, id int) (MigrationMethodView, error) {
-	m, err := s.repo.FindMigrationMethodByID(ctx, id)
+func (s *MigrationMethodService) GetMigrationMethodByID(ctx context.Context, migrationMethodID int) (MigrationMethodView, error) {
+	migrationMethod, err := s.repo.FindMigrationMethodByID(ctx, migrationMethodID)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
 
-	if m.IsDeleted() {
+	if migrationMethod.IsDeleted() {
 		return MigrationMethodView{}, errors.New("метод удален")
 	}
 
-	return s.buildView(ctx, m), nil
+	return s.buildView(ctx, migrationMethod), nil
 }
 
 func (s *MigrationMethodService) GetPublishedMigrationMethodsByTime(ctx context.Context, minTime, maxTime float64) ([]MigrationMethodView, error) {
@@ -96,8 +96,8 @@ func (s *MigrationMethodService) GetPublishedMigrationMethodsByTime(ctx context.
 	}
 
 	views := make([]MigrationMethodView, len(methods))
-	for i, m := range methods {
-		views[i] = s.buildView(ctx, m)
+	for i, migrationMethod := range methods {
+		views[i] = s.buildView(ctx, migrationMethod)
 	}
 	return views, nil
 }
