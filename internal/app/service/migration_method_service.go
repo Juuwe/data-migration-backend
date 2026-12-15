@@ -194,7 +194,7 @@ func (s *MigrationMethodService) GetPublishedByTimePage(ctx context.Context, min
 	return views, total, nil
 }
 
-func (s *MigrationMethodService) CreateDraftMethod(ctx context.Context, title string, creatorID int64, imageInput, videoInput MediaInput) (serializer.MigrationMethod, error) {
+func (s *MigrationMethodService) CreateMigrationMethodDraft(ctx context.Context, title string, creatorID int64, imageInput, videoInput MediaInput) (serializer.MigrationMethod, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return serializer.MigrationMethod{}, ErrDraftTitleRequired

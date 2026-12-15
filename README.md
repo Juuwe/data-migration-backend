@@ -8,12 +8,12 @@ Swagger UI доступен по адресу `http://localhost:8081/swagger/ind
 
 | Метод | URL | Ответ | Описание | Функция |
 |---|---|---|---|---|
-| GET | `/api/methods` | 200 — `methods`, `min_time`, `max_time`, `total`, `page`, `limit` | Список опубликованных методов миграции; фильтр `?min_time={min}&max_time={max}`, пагинация `?page={page}&limit={limit}`. | `GetGrid` |
-| GET | `/api/methods/feed` | 200 — `method` с `is_liked`, `feed_position`, `feed_size` | Лента из Redis: без параметров — первая карточка сессии; `?id={id}` — опубликованный метод по ID; `?id={id}&next=true` — следующая карточка. После 100 карточек генерируется новый набор. `is_liked` показывает лайк текущего пользователя. | `GetFeedItem` |
-| GET | `/api/methods/draft` | 200 — `draft`; 404, если черновика нет | Черновик текущего пользователя. | `ShowAddMethodPage` |
-| POST | `/api/methods` | 201 — `draft`, заголовок `Location` | Создает черновик из `multipart/form-data`: `title`, `image`, `video`. | `CreateDraftMethod` |
-| PUT | `/api/methods/publish` | 200 — `method` | Публикует черновик; принимает JSON с `description`, `time_in_gb`, `reliability`. | `PublishDraftMethod` |
-| DELETE | `/api/methods/{id}` | 204 — без тела | Помечает свой метод миграции как удаленный. | `SoftDeleteMethod` |
+| GET | `/api/methods` | 200 — `methods`, `min_time`, `max_time`, `total`, `page`, `limit` | Список опубликованных методов миграции; фильтр `?min_time={min}&max_time={max}`, пагинация `?page={page}&limit={limit}`. | `GetMigrationMethodsGrid` |
+| GET | `/api/methods/feed` | 200 — `method` с `is_liked`, `feed_position`, `feed_size` | Лента из Redis: без параметров — первая карточка сессии; `?id={id}` — опубликованный метод по ID; `?id={id}&next=true` — следующая карточка. После 100 карточек генерируется новый набор. `is_liked` показывает лайк текущего пользователя. | `GetMigrationMethodFeedItem` |
+| GET | `/api/methods/draft` | 200 — `draft`; 404, если черновика нет | Черновик текущего пользователя. | `GetMigrationMethodDraft` |
+| POST | `/api/methods` | 201 — `draft`, заголовок `Location` | Создает черновик из `multipart/form-data`: `title`, `image`, `video`. | `CreateMigrationMethodDraft` |
+| PUT | `/api/methods/publish` | 200 — `method` | Публикует черновик; принимает JSON с `description`, `time_in_gb`, `reliability`. | `PublishMigrationMethodDraft` |
+| DELETE | `/api/methods/{id}` | 204 — без тела | Помечает свой метод миграции как удаленный. | `SoftDeleteMigrationMethod` |
 | POST | `/api/methods/{id}/like` | 200 — `method` с `id`, `is_liked`, `likes_count` | Ставит лайк при `{"like":1}`, снимает при `{"like":0}`. | `SetLike` |
 | POST | `/api/users` | 201 — `id`, `email` | Регистрирует пользователя по `email` и `password`. | `Register` |
 | POST | `/api/users/login` | 200 — `access_token`, `token_type`, `expires_in` | Вход по `email` и `password`. | `Authenticate` |
@@ -21,7 +21,7 @@ Swagger UI доступен по адресу `http://localhost:8081/swagger/ind
 
 ## Таблицы и данные
 
-Модели находятся в `internal/ds/models.go`, схема БД — в `migrations/init.sql`.
+Модели находятся в `internal/ds/migration_method_models.go`, схема БД — в `migrations/init.sql`.
 
 ### `users`
 
@@ -83,11 +83,11 @@ CREATE INDEX IF NOT EXISTS idx_migration_methods_status_time_id
 go run ./cmd/seed
 ```
 
-Скрипт доводит число опубликованных услуг до 100500, использует faker для названий и описаний, вставляет данные батчами и выполняет `ANALYZE`.
+Скрипт доводит число опубликованных методов миграции до 100500, использует faker для названий и описаний, вставляет данные батчами и выполняет `ANALYZE`.
 
 ## Лента в Redis
 
-Лента хранится в Redis в ключе `data-migration-backend:feed:{session}` и создаётся при первом запросе `GET /api/methods/feed`. Идентификатор сессии хранится в HttpOnly cookie `data_migration_feed_session`. В ленте 100 случайных неповторяющихся опубликованных услуг; после последней карточки создаётся новый набор. Нумерация сквозная для сессии: `feed_position` продолжается (1–100, 101–200 и так далее), `feed_size` — сколько карточек сформировано в сессии на текущий момент (100, 200, ...).
+Лента хранится в Redis в ключе `data-migration-backend:feed:{session}` и создаётся при первом запросе `GET /api/methods/feed`. Идентификатор сессии хранится в HttpOnly cookie `data_migration_feed_session`. В ленте 100 случайных неповторяющихся опубликованных методов миграции; после последней карточки создаётся новый набор. Нумерация сквозная для сессии: `feed_position` продолжается (1–100, 101–200 и так далее), `feed_size` — сколько карточек сформировано в сессии на текущий момент (100, 200, ...).
 
 ## Доступ из Tauri
 

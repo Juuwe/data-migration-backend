@@ -9,7 +9,7 @@ CREATE INDEX IF NOT EXISTS idx_migration_methods_status_time_id
     ON migration_methods (status, time_in_gb, id);
 ```
 
-Он покрывает условие `status = 'published' AND time_in_gb BETWEEN ...`, которое использует список услуг и пагинация.
+Он покрывает условие `status = 'published' AND time_in_gb BETWEEN ...`, которое использует список методов миграции и пагинация.
 
 ### Замер с индексом
 
@@ -49,15 +49,15 @@ ANALYZE migration_methods;
 
 В плане запроса с индексом должен появиться `Index Scan` или `Bitmap Index Scan`, а `Execution Time` должен быть меньше, чем при `Seq Scan`.
 
-Пример на 100500 услугах: `Seq Scan` — около 35 мс, `Index Only Scan` — около 1.3 мс.
+Пример на 100500 методах миграции: `Seq Scan` — около 35 мс, `Index Only Scan` — около 1.3 мс.
 
-## Генерация 100500 услуг
+## Генерация 100500 методов миграции
 
 ```bash
 go run ./cmd/seed
 ```
 
-Скрипт создаёт опубликованные услуги до общего количества `100500`, обновляет статистику `ANALYZE` и не дублирует данные при повторном запуске.
+Скрипт создаёт опубликованные методы миграции до общего количества `100500`, обновляет статистику `ANALYZE` и не дублирует данные при повторном запуске.
 
 ## Лента в Redis
 
@@ -76,4 +76,4 @@ docker compose exec redis redis-cli LLEN 'data-migration-backend:feed:<session>'
 docker compose exec redis redis-cli LRANGE 'data-migration-backend:feed:<session>' 0 9
 ```
 
-После просмотра 100 карточек создаётся новый набор из 100 неповторяющихся услуг. Позиция карточки возвращается в поле `feed_position`, общий размер — в `feed_size`.
+После просмотра 100 карточек создаётся новый набор из 100 неповторяющихся методов миграции. Позиция карточки возвращается в поле `feed_position`, общий размер — в `feed_size`.

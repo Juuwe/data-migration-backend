@@ -40,7 +40,7 @@ func TestGetFeedItemNotFoundReturnsEmpty404(t *testing.T) {
 
 	svc := service.NewMigrationMethodService(feedRepositoryStub{})
 	router := newTestRouter()
-	router.GET("/api/methods/feed", NewMigrationMethodHandler(svc).GetFeedItem)
+	router.GET("/api/methods/feed", NewMigrationMethodHandler(svc).GetMigrationMethodFeedItem)
 
 	response := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/api/methods/feed?id=999", nil)
@@ -84,7 +84,7 @@ func multipartDraftRequest(t *testing.T) *http.Request {
 	t.Helper()
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	if err := writer.WriteField("title", "Новая услуга"); err != nil {
+	if err := writer.WriteField("title", "Новый метод миграции"); err != nil {
 		t.Fatal(err)
 	}
 	for _, file := range []struct {
@@ -221,10 +221,10 @@ func TestDraftWorkflowUsesStatusCodes(t *testing.T) {
 	repo := &jsonRepositoryStub{}
 	handler := NewMigrationMethodHandler(service.NewMigrationMethodService(repo, service.NewMediaService(objectStoreStub{})))
 	router := newTestRouter()
-	router.GET("/api/v1/methods/draft", handler.ShowAddMethodPage)
-	router.POST("/api/v1/methods", handler.CreateDraftMethod)
-	router.PUT("/api/v1/methods/publish", handler.PublishDraftMethod)
-	router.DELETE("/api/v1/methods/:id", handler.SoftDeleteMethod)
+	router.GET("/api/v1/methods/draft", handler.GetMigrationMethodDraft)
+	router.POST("/api/v1/methods", handler.CreateMigrationMethodDraft)
+	router.PUT("/api/v1/methods/publish", handler.PublishMigrationMethodDraft)
+	router.DELETE("/api/v1/methods/:id", handler.SoftDeleteMigrationMethod)
 
 	tests := []struct {
 		method string
@@ -276,7 +276,7 @@ func TestDraftWorkflowUsesStatusCodes(t *testing.T) {
 				t.Fatalf("PUT publish: invalid JSON: %q", response.Body.String())
 			}
 			method := body["method"]
-			if len(method) != 10 || method["id"] != float64(7) || method["title"] != "Новая услуга" ||
+			if len(method) != 10 || method["id"] != float64(7) || method["title"] != "Новый метод миграции" ||
 				method["description"] != "Описание" || method["time_in_gb"] != 0.25 || method["reliability"] != 0.9 {
 				t.Fatalf("PUT publish: method = %v", method)
 			}
@@ -285,7 +285,7 @@ func TestDraftWorkflowUsesStatusCodes(t *testing.T) {
 		}
 	}
 
-	if repo.created == nil || repo.created.Title != "Новая услуга" {
+	if repo.created == nil || repo.created.Title != "Новый метод миграции" {
 		t.Fatalf("created draft = %+v", repo.created)
 	}
 	if repo.updated == nil || repo.updated.Status != ds.StatusPublished {
@@ -301,10 +301,10 @@ func TestCreateDraftRejectsMissingVideo(t *testing.T) {
 	repo := &jsonRepositoryStub{}
 	handler := NewMigrationMethodHandler(service.NewMigrationMethodService(repo, service.NewMediaService(objectStoreStub{})))
 	router := newTestRouter()
-	router.POST("/api/v1/methods", handler.CreateDraftMethod)
+	router.POST("/api/v1/methods", handler.CreateMigrationMethodDraft)
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	if err := writer.WriteField("title", "Услуга"); err != nil {
+	if err := writer.WriteField("title", "Метод миграции"); err != nil {
 		t.Fatal(err)
 	}
 	image, err := writer.CreateFormFile("image", "photo.png")
@@ -331,16 +331,16 @@ func TestMethodMutationsRejectSystemFields(t *testing.T) {
 	repo := &jsonRepositoryStub{}
 	handler := NewMigrationMethodHandler(service.NewMigrationMethodService(repo))
 	router := newTestRouter()
-	router.POST("/api/v1/methods", handler.CreateDraftMethod)
-	router.PUT("/api/v1/methods/publish", handler.PublishDraftMethod)
+	router.POST("/api/v1/methods", handler.CreateMigrationMethodDraft)
+	router.PUT("/api/v1/methods/publish", handler.PublishMigrationMethodDraft)
 
 	for _, test := range []struct {
 		method string
 		path   string
 		body   string
 	}{
-		{http.MethodPost, "/api/v1/methods", `{"title":"Услуга","status":"published"}`},
-		{http.MethodPost, "/api/v1/methods", `{"title":"Услуга","image_url":"/photo.png","video_url":"/video.mp4"}`},
+		{http.MethodPost, "/api/v1/methods", `{"title":"Метод миграции","status":"published"}`},
+		{http.MethodPost, "/api/v1/methods", `{"title":"Метод миграции","image_url":"/photo.png","video_url":"/video.mp4"}`},
 		{http.MethodPut, "/api/v1/methods/publish", `{"description":"Описание","time_in_gb":0.25,"reliability":0.9,"creator_id":77}`},
 	} {
 		response := httptest.NewRecorder()
@@ -363,8 +363,8 @@ func TestMethodRoutesReadIDsFromQuery(t *testing.T) {
 	}, likedMethodIDs: map[int64]bool{7: true}}
 	handler := NewMigrationMethodHandler(service.NewMigrationMethodService(repo))
 	router := newTestRouter()
-	router.GET("/api/methods", handler.GetGrid)
-	router.GET("/api/methods/feed", handler.GetFeedItem)
+	router.GET("/api/methods", handler.GetMigrationMethodsGrid)
+	router.GET("/api/methods/feed", handler.GetMigrationMethodFeedItem)
 
 	tests := []struct {
 		path      string
@@ -421,7 +421,7 @@ func TestMethodRoutesReadIDsFromQuery(t *testing.T) {
 func TestGetFeedItemRejectsInvalidQuery(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	router := newTestRouter()
-	router.GET("/api/methods/feed", NewMigrationMethodHandler(service.NewMigrationMethodService(feedRepositoryStub{})).GetFeedItem)
+	router.GET("/api/methods/feed", NewMigrationMethodHandler(service.NewMigrationMethodService(feedRepositoryStub{})).GetMigrationMethodFeedItem)
 
 	for _, path := range []string{
 		"/api/methods/feed?id=",
@@ -441,7 +441,7 @@ func TestGetGridRejectsNonFiniteFilter(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	repo := &jsonRepositoryStub{}
 	router := newTestRouter()
-	router.GET("/api/methods", NewMigrationMethodHandler(service.NewMigrationMethodService(repo)).GetGrid)
+	router.GET("/api/methods", NewMigrationMethodHandler(service.NewMigrationMethodService(repo)).GetMigrationMethodsGrid)
 
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/methods?min_time=NaN&max_time=1", nil))
@@ -468,14 +468,14 @@ func TestDraftAndPublishedMethodsShareCommonJSONFields(t *testing.T) {
 	repo := &jsonRepositoryStub{
 		draft: ds.MigrationMethod{ID: 1, Title: "Черновик", Status: ds.StatusDraft},
 		published: []ds.MigrationMethod{{
-			ID: 2, Title: "Услуга", Status: ds.StatusPublished,
+			ID: 2, Title: "Метод миграции", Status: ds.StatusPublished,
 			Description: &description, TimeInGb: &timeInGb, Reliability: &reliability,
 		}},
 	}
 	handler := NewMigrationMethodHandler(service.NewMigrationMethodService(repo))
 	router := newTestRouter()
-	router.GET("/api/methods/draft", handler.ShowAddMethodPage)
-	router.GET("/api/methods/feed", handler.GetFeedItem)
+	router.GET("/api/methods/draft", handler.GetMigrationMethodDraft)
+	router.GET("/api/methods/feed", handler.GetMigrationMethodFeedItem)
 
 	fields := []string{
 		"id", "title", "description", "description_en", "image_url", "video_url",
