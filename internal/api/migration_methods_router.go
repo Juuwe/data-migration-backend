@@ -41,7 +41,7 @@ func NewRouter(svc *service.MigrationMethodService, userSvc *service.UserService
 	r.POST("/api/methods", requiredAuth, migrationMethodsHandler.CreateMigrationMethodDraft)
 	r.PUT("/api/methods/publish", requiredAuth, migrationMethodsHandler.PublishMigrationMethodDraft)
 	r.DELETE("/api/methods/:id", requiredAuth, migrationMethodsHandler.SoftDeleteMigrationMethod)
-	r.POST("/api/methods/:id/like", requiredAuth, migrationMethodsHandler.SetLike)
+	r.POST("/api/methods/:id/like", requiredAuth, migrationMethodsHandler.SetMigrationMethodLike)
 	r.POST("/api/users", userHandler.Register)
 	r.POST("/api/users/login", userHandler.Authenticate)
 	r.POST("/api/users/logout", requiredAuth, userHandler.Logout)
