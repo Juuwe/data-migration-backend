@@ -30,23 +30,23 @@ type repositoryStub struct {
 	softDeleteErr error
 }
 
-func (r *repositoryStub) FindByID(context.Context, int64) (ds.MigrationMethod, error) {
+func (r *repositoryStub) FindMigrationMethodByID(context.Context, int64) (ds.MigrationMethod, error) {
 	return r.method, r.methodErr
 }
 
-func (r *repositoryStub) FindNextPublishedAfterID(context.Context, int64) (ds.MigrationMethod, error) {
+func (r *repositoryStub) FindNextPublishedMigrationMethodAfterID(context.Context, int64) (ds.MigrationMethod, error) {
 	return r.method, r.methodErr
 }
 
-func (r *repositoryStub) FindDraft(context.Context, int64) (ds.MigrationMethod, error) {
+func (r *repositoryStub) FindMigrationMethodDraft(context.Context, int64) (ds.MigrationMethod, error) {
 	return r.draft, r.draftErr
 }
 
-func (r *repositoryStub) FindPublishedByTime(context.Context, float64, float64) ([]ds.MigrationMethod, error) {
+func (r *repositoryStub) FindPublishedMigrationMethodsByTime(context.Context, float64, float64) ([]ds.MigrationMethod, error) {
 	return nil, nil
 }
 
-func (r *repositoryStub) FindPublished(context.Context) ([]ds.MigrationMethod, error) {
+func (r *repositoryStub) FindPublishedMigrationMethods(context.Context) ([]ds.MigrationMethod, error) {
 	return r.published, r.publishedErr
 }
 

@@ -21,11 +21,11 @@ const (
 var mediaHTTPClient = &http.Client{Timeout: mediaCheckTimeout}
 
 type MigrationMethodRepository interface {
-	FindByID(ctx context.Context, id int64) (ds.MigrationMethod, error)
-	FindNextPublishedAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error)
-	FindDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error)
-	FindPublishedByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error)
-	FindPublished(ctx context.Context) ([]ds.MigrationMethod, error)
+	FindMigrationMethodByID(ctx context.Context, id int64) (ds.MigrationMethod, error)
+	FindNextPublishedMigrationMethodAfterID(ctx context.Context, id int64) (ds.MigrationMethod, error)
+	FindMigrationMethodDraft(ctx context.Context, creatorID int64) (ds.MigrationMethod, error)
+	FindPublishedMigrationMethodsByTime(ctx context.Context, ltime, rtime float64) ([]ds.MigrationMethod, error)
+	FindPublishedMigrationMethods(ctx context.Context) ([]ds.MigrationMethod, error)
 
 	CountMethodLikesByID(ctx context.Context, methodID int64) (int, error)
 	CountLikesByMethodIDs(ctx context.Context, methodIDs []int64) (map[int64]int, error)
@@ -139,7 +139,7 @@ func (s *MigrationMethodService) buildViewList(ctx context.Context, methods []ds
 }
 
 func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) (MigrationMethodView, bool, error) {
-	draft, err := s.repo.FindDraft(ctx, creatorID)
+	draft, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return MigrationMethodView{}, false, nil
@@ -150,7 +150,7 @@ func (s *MigrationMethodService) GetDraft(ctx context.Context, creatorID int64) 
 }
 
 func (s *MigrationMethodService) GetPublished(ctx context.Context) ([]MigrationMethodView, error) {
-	methods, err := s.repo.FindPublished(ctx)
+	methods, err := s.repo.FindPublishedMigrationMethods(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -159,13 +159,13 @@ func (s *MigrationMethodService) GetPublished(ctx context.Context) ([]MigrationM
 }
 
 func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id int64) (MigrationMethodView, error) {
-	m, err := s.repo.FindNextPublishedAfterID(ctx, id)
+	m, err := s.repo.FindNextPublishedMigrationMethodAfterID(ctx, id)
 	if err != nil {
 		if !errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return MigrationMethodView{}, err
 		}
 
-		published, findErr := s.repo.FindPublished(ctx)
+		published, findErr := s.repo.FindPublishedMigrationMethods(ctx)
 		if findErr != nil {
 			return MigrationMethodView{}, findErr
 		}
@@ -179,7 +179,7 @@ func (s *MigrationMethodService) GetNextPublishedAfterID(ctx context.Context, id
 }
 
 func (s *MigrationMethodService) GetByID(ctx context.Context, id int64) (MigrationMethodView, error) {
-	m, err := s.repo.FindByID(ctx, id)
+	m, err := s.repo.FindMigrationMethodByID(ctx, id)
 	if err != nil {
 		return MigrationMethodView{}, err
 	}
@@ -192,7 +192,7 @@ func (s *MigrationMethodService) GetByID(ctx context.Context, id int64) (Migrati
 }
 
 func (s *MigrationMethodService) GetPublishedByTime(ctx context.Context, minTime, maxTime float64) ([]MigrationMethodView, error) {
-	methods, err := s.repo.FindPublishedByTime(ctx, minTime, maxTime)
+	methods, err := s.repo.FindPublishedMigrationMethodsByTime(ctx, minTime, maxTime)
 	if err != nil {
 		return []MigrationMethodView{}, err
 	}
@@ -237,7 +237,7 @@ func (s *MigrationMethodService) PublishDraft(ctx context.Context, creatorID int
 		return errors.New("коэффициент надежности должен быть от 0 до 1")
 	}
 
-	draft, err := s.repo.FindDraft(ctx, creatorID)
+	draft, err := s.repo.FindMigrationMethodDraft(ctx, creatorID)
 	if err != nil {
 		if errors.Is(err, ds.ErrMigrationMethodNotFound) {
 			return errors.New("черновик не найден")

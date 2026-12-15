@@ -15,7 +15,7 @@ type feedRepositoryStub struct {
 	service.MigrationMethodRepository
 }
 
-func (feedRepositoryStub) FindByID(context.Context, int64) (ds.MigrationMethod, error) {
+func (feedRepositoryStub) FindMigrationMethodByID(context.Context, int64) (ds.MigrationMethod, error) {
 	return ds.MigrationMethod{}, ds.ErrMigrationMethodNotFound
 }
 
