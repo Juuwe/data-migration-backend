@@ -137,7 +137,7 @@ func (r *jsonRepositoryStub) CountMethodLikesByID(context.Context, int64) (int, 
 	return r.likesCount, nil
 }
 
-func (r *jsonRepositoryStub) IsLiked(_ context.Context, methodID, userID int64) (bool, error) {
+func (r *jsonRepositoryStub) IsMigrationMethodLiked(_ context.Context, methodID, userID int64) (bool, error) {
 	r.checkedLikeUserID = userID
 	return r.likedMethodIDs[methodID], nil
 }
@@ -175,7 +175,7 @@ func (r *jsonRepositoryStub) SoftDelete(_ context.Context, id, creatorID int64) 
 	return nil
 }
 
-func (r *jsonRepositoryStub) SetLike(_ context.Context, methodID, userID int64, like int) error {
+func (r *jsonRepositoryStub) SetMigrationMethodLike(_ context.Context, methodID, userID int64, like int) error {
 	r.likeID = methodID
 	r.likeUser = userID
 	r.likeValue = like
@@ -499,7 +499,7 @@ func TestSetLikeUsesCurrentUserAndAcceptsOnlyZeroOrOne(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	repo := &jsonRepositoryStub{published: []ds.MigrationMethod{{ID: 7, Status: ds.StatusPublished}}, likesCount: 2}
 	router := newTestRouter()
-	router.POST("/api/v1/methods/:id/like", NewMigrationMethodHandler(service.NewMigrationMethodService(repo)).SetLike)
+	router.POST("/api/v1/methods/:id/like", NewMigrationMethodHandler(service.NewMigrationMethodService(repo)).SetMigrationMethodLike)
 
 	for _, test := range []struct {
 		path   string
@@ -542,6 +542,6 @@ func TestSetLikeUsesCurrentUserAndAcceptsOnlyZeroOrOne(t *testing.T) {
 		}
 	}
 	if repo.likeCalls != 3 {
-		t.Fatalf("SetLike repository calls = %d, want 3", repo.likeCalls)
+		t.Fatalf("SetMigrationMethodLike repository calls = %d, want 3", repo.likeCalls)
 	}
 }
